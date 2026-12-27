@@ -502,12 +502,12 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     mapRoom = rooms[zone as keyof typeof rooms] ?? null;
   }
   function returnFromHouseRoom(roomId: NonNullable<typeof mapRoom>['roomId']) {
-    // Each position is outside its door and inside the main House walkable area.
+    // Each position is on the floor just outside that room's door.
     const exits = {
-      'west-cloakroom': { x: 960, y: 720 },
-      'east-cloakroom': { x: 6640, y: 720 },
-      'west-caucus': { x: 1680, y: 440 },
-      'east-caucus': { x: 5360, y: 440 }
+      'west-cloakroom': { x: 1920, y: 528 },
+      'east-cloakroom': { x: 7200, y: 528 },
+      'west-caucus': { x: 1296, y: 528 },
+      'east-caucus': { x: 7776, y: 528 }
     } as const;
     const exit = exits[roomId];
     playerX = exit.x;

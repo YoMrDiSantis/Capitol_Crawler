@@ -4,9 +4,15 @@
   import Npc from './Npc.svelte';
   import Player from './Player.svelte';
   import { clampGridPosition, snapToGrid } from './grid';
+  import { houseFloors, houseTileSize, houseWallRuns, isHouseTileWalkable } from './house-map';
   import { defaultHouseLayout, housePropLabels, housePropTypes, isHouseLayout, type HouseLayout, type HouseProp, type HousePropType } from './house-layout';
 
-  const tileSize = 48;
+  const tileSize = houseTileSize;
+  // Movement limits, in whole tiles, so the character always stands on the grid.
+  const minX = 4 * tileSize;
+  const maxX = 186 * tileSize;
+  const minY = 3 * tileSize;
+  const maxY = 39 * tileSize;
   // Desk banks fan out from the Speaker's rostrum, leaving a clear central aisle.
   const chamberDesks = [
     ...Array.from({ length: 8 }, (_, index) => ({ column: 13 + index, row: 0 })),
@@ -22,8 +28,6 @@
     ...Array.from({ length: 16 }, (_, index) => ({ column: 5 + index, row: 10 })),
     ...Array.from({ length: 14 }, (_, index) => ({ column: 7 + index, row: 11 })),
   ];
-  // Exact # runs from the playable E3:GK43 spreadsheet grid: [row, first column, last column].
-  const houseWallRuns = [[0,1,188],[1,1,188],[2,1,36],[2,148,188],[3,1,36],[3,148,188],[4,20,23],[4,33,36],[4,148,150],[4,160,163],[4,184,188],[5,20,23],[5,33,36],[5,148,150],[5,160,163],[5,184,188],[6,20,23],[6,33,36],[6,148,150],[6,160,163],[6,184,188],[7,20,23],[7,33,36],[7,148,150],[7,160,163],[7,184,188],[8,20,23],[8,33,36],[8,148,150],[8,160,163],[8,184,188],[9,184,188],[10,184,188],[11,20,23],[11,33,36],[11,148,150],[11,160,163],[11,184,188],[12,20,23],[12,33,36],[12,148,150],[12,160,163],[12,184,188],[13,20,23],[13,33,36],[13,148,150],[13,160,163],[13,184,188],[14,1,23],[14,33,36],[14,148,150],[14,160,188],[15,1,23],[15,33,36],[15,148,150],[15,160,188],[16,1,23],[16,33,36],[16,148,150],[16,160,188],[17,1,23],[17,33,36],[17,148,150],[17,160,188],[18,1,23],[18,33,36],[18,148,150],[18,160,188],[19,1,23],[19,160,188],[20,1,23],[20,160,188],[21,1,23],[21,33,36],[21,148,150],[21,160,188],[22,1,23],[22,33,36],[22,148,150],[22,160,188],[23,1,23],[23,33,36],[23,148,150],[23,160,188],[24,1,23],[24,33,36],[24,148,150],[24,160,188],[25,1,23],[25,33,36],[25,148,150],[25,160,188],[26,1,23],[26,33,36],[26,148,150],[26,160,188],[27,1,86],[27,98,188],[28,1,86],[28,98,188],[29,1,86],[29,98,188],[30,1,86],[30,98,188],[31,1,86],[31,98,188],[32,1,67],[32,118,188],[33,1,67],[33,118,188],[34,1,67],[34,118,188],[35,1,90],[35,95,188],[36,1,7],[36,178,188],[37,1,7],[37,178,188],[38,1,91],[38,94,188],[39,0,188],[40,0,188]] as const;
 
   let {
     encounters,
@@ -86,7 +90,7 @@
     'priya-anand': { x: 720, y: 528 }, 'hank-delgado': { x: 1488, y: 1056 },
     'naomi-cho': { x: 7632, y: 1056 }, 'otis-reinholt': { x: 4032, y: 1104 },
     'robin-yates': { x: 8496, y: 624 }, 'marv-tillson': { x: 6432, y: 1104 },
-    'gus-whitfield': { x: 1488, y: 816 }, 'cyrus-boone': { x: 7632, y: 816 },
+    'gus-whitfield': { x: 1488, y: 816 }, 'cyrus-boone': { x: 7728, y: 816 },
     'marcus-vance': { x: 4992, y: 624 }, 'diane-okafor': { x: 816, y: 624 },
     'ines-falkenrath': { x: 2592, y: 1104 }, 'earl-pruitt': { x: 6912, y: 912 },
     'tom-bracewell': { x: 5952, y: 624 }, 'ada-boykin': { x: 1536, y: 1248 },
@@ -97,8 +101,8 @@
     x: roomAssignments[encounter.id]?.x ?? snapToGrid(encounter.x, tileSize),
     y: roomAssignments[encounter.id]?.y ?? snapToGrid(encounter.y, tileSize)
   })));
-  let gridPlayerX = $derived(clampGridPosition(playerX, 80, worldWidth - 120, tileSize));
-  let gridPlayerY = $derived(clampGridPosition(playerY, 160, worldHeight - 160, tileSize));
+  let gridPlayerX = $derived(clampGridPosition(playerX, minX, maxX, tileSize));
+  let gridPlayerY = $derived(clampGridPosition(playerY, minY, maxY, tileSize));
   let nearby = $derived(
     gridEncounters
       .map((encounter) => ({ encounter, distance: Math.hypot(encounter.x - gridPlayerX, encounter.y - gridPlayerY) }))
@@ -135,32 +139,14 @@
   let nearbyZone = $derived(gridZones.find((zone) => Math.hypot(zone.x - gridPlayerX, zone.y - gridPlayerY) <= tileSize * 1.5));
 
   function isWalkable(x: number, y: number) {
-    // These bounds match the visible spreadsheet-derived floor layers exactly.
-    // Keeping collision and art on the same 48px grid prevents walking into walls.
-    const inChamber = x >= 1776 && x <= 7152 && y >= 96 && y <= 1296;
-    const inWestCaucus = x >= 48 && x <= 960 && y >= 192 && y <= 672;
-    const inEastCaucus = x >= 7248 && x <= 8160 && y >= 192 && y <= 672;
-    const inWestCloakroom = x >= 1152 && x <= 1584 && y >= 192 && y <= 1296;
-    const inEastCloakroom = x >= 7248 && x <= 7680 && y >= 192 && y <= 1296;
-    const inWestUpperDoor = x >= 1104 && x <= 1920 && y >= 480 && y <= 576;
-    const inWestLowerDoor = x >= 1728 && x <= 1920 && y >= 960 && y <= 1056;
-    const inEastUpperDoor = x >= 7248 && x <= 8016 && y >= 480 && y <= 576;
-    const inEastLowerDoor = x >= 7248 && x <= 7392 && y >= 960 && y <= 1056;
-    const inConnector = x >= 4176 && x <= 4704 && y >= 1344 && y <= 1584;
-    const inCommittee = x >= 3264 && x <= 5664 && y >= 1584 && y <= 1728;
-    const inHallwayEntrance = x >= 4560 && x <= 4752 && y >= 1728 && y <= 1776;
-    const inHallway = x >= 432 && x <= 8688 && y >= 1776 && y <= 1872;
-    const row = Math.round(y / tileSize);
-    const column = Math.round(x / tileSize);
-    const wallAtTile = houseWallRuns.some(([wallRow, start, end]) => wallRow === row && column >= start && column <= end);
-    return !wallAtTile && (inChamber || inWestCaucus || inEastCaucus || inWestCloakroom || inEastCloakroom || inWestUpperDoor || inWestLowerDoor || inEastUpperDoor || inEastLowerDoor || inConnector || inCommittee || inHallwayEntrance || inHallway);
+    return isHouseTileWalkable(Math.round(x / tileSize), Math.round(y / tileSize));
   }
 
   function move() {
     if ((directionX || directionY) && !paused && performance.now() - lastGridStep >= 130) {
       lastGridStep = performance.now();
-      const nextX = clampGridPosition(playerX + directionX * tileSize, 80, worldWidth - 120, tileSize);
-      const nextY = clampGridPosition(playerY + directionY * tileSize, 160, worldHeight - 160, tileSize);
+      const nextX = clampGridPosition(playerX + directionX * tileSize, minX, maxX, tileSize);
+      const nextY = clampGridPosition(playerY + directionY * tileSize, minY, maxY, tileSize);
       if (isWalkable(nextX, nextY)) onmove(nextX, nextY);
       else if (directionX && isWalkable(nextX, playerY)) onmove(nextX, playerY);
       else if (directionY && isWalkable(playerX, nextY)) onmove(playerX, nextY);
@@ -176,8 +162,8 @@
   function nudge(x: number, y: number) {
     if (paused) return;
     lastGridStep = performance.now();
-    const nextX = clampGridPosition(playerX + x * tileSize, 80, worldWidth - 120, tileSize);
-    const nextY = clampGridPosition(playerY + y * tileSize, 160, worldHeight - 160, tileSize);
+    const nextX = clampGridPosition(playerX + x * tileSize, minX, maxX, tileSize);
+    const nextY = clampGridPosition(playerY + y * tileSize, minY, maxY, tileSize);
     if (isWalkable(nextX, nextY)) onmove(nextX, nextY);
   }
 
@@ -344,7 +330,9 @@
   });
 
   $effect(() => {
-    if (playerX !== gridPlayerX || playerY !== gridPlayerY) onmove(gridPlayerX, gridPlayerY);
+    // A saved position from an older map can land inside a wall; return it to the chamber.
+    if (!isWalkable(gridPlayerX, gridPlayerY)) onmove(4560, 1056);
+    else if (playerX !== gridPlayerX || playerY !== gridPlayerY) onmove(gridPlayerX, gridPlayerY);
   });
 
   $effect(() => {
@@ -368,13 +356,12 @@
   <div class="viewport illustrated-house" bind:this={viewport} tabindex="-1">
     <div class="world grid-world house-spec-world" style={`width:${worldWidth}px;height:${worldHeight}px;--tile-size:${tileSize}px`}>
     <div class="house-spec-title" aria-hidden="true"><span>U.S. CAPITOL</span><b>HOUSE OF REPRESENTATIVES</b></div>
-    <div class="house-sheet-floor floor-chamber" aria-hidden="true"></div><div class="house-sheet-floor floor-gallery" aria-hidden="true"></div><div class="house-sheet-floor floor-west-caucus" aria-hidden="true"></div><div class="house-sheet-floor floor-east-caucus" aria-hidden="true"></div><div class="house-sheet-floor floor-west-cloak" aria-hidden="true"></div><div class="house-sheet-floor floor-east-cloak" aria-hidden="true"></div><div class="house-sheet-floor floor-committee" aria-hidden="true"></div><div class="house-sheet-floor floor-connector" aria-hidden="true"></div><div class="house-sheet-floor floor-hall" aria-hidden="true"></div>
+    {#each houseFloors as floor}<div class={`house-sheet-floor floor-${floor.id}`} style={`left:${floor.column * tileSize}px;top:${floor.row * tileSize}px;width:${floor.columns * tileSize}px;height:${floor.rows * tileSize}px`} aria-hidden="true"></div>{/each}
     <div class="house-spec-room west-caucus-spec"><b>WEST CAUCUS</b></div><div class="house-spec-room east-caucus-spec"><b>EAST CAUCUS</b></div>
     <div class="house-spec-room west-cloakroom-spec"><b>WEST CLOAKROOM</b></div><div class="house-spec-room east-cloakroom-spec"><b>EAST CLOAKROOM</b></div>
-    <div class="house-floor-link house-link-west-upper" aria-hidden="true"></div><div class="house-floor-link house-link-west-lower" aria-hidden="true"></div><div class="house-floor-link house-link-east-upper" aria-hidden="true"></div><div class="house-floor-link house-link-east-lower" aria-hidden="true"></div>
     <div class="house-spec-door door-west-caucus">WEST CAUCUS</div><div class="house-spec-door door-east-caucus">EAST CAUCUS</div><div class="house-spec-door door-west-cloak">WEST CLOAKROOM</div><div class="house-spec-door door-east-cloak">EAST CLOAKROOM</div>
     <div class="house-spec-chamber"><div class="house-spec-gallery">PUBLIC GALLERY</div><div class="house-spec-rostrum">SPEAKER'S ROSTRUM</div>{#if !houseLayout.hideBuiltInDesks}<div class="house-spec-desks">{#each chamberDesks as desk}<i style={`--desk-column:${desk.column};--desk-row:${desk.row}`}></i>{/each}</div>{/if}</div>
-    <div class="house-spec-connector"></div><div class="house-spec-committee">COMMITTEE MARKUP</div><div class="house-spec-hallway-entrance" aria-hidden="true"></div><div class="house-spec-hallway"><b>ROTUNDA HALLWAY</b><span>EXIT TO D.C. ↓</span></div>
+    <div class="house-spec-connector"></div><div class="house-spec-committee">COMMITTEE MARKUP</div><div class="house-spec-hallway"><b>ROTUNDA HALLWAY</b><span>EXIT TO D.C. ↓</span></div>
     {#each houseWallRuns as [row, start, end]}<div class="house-wall-run" style={`left:${start * tileSize}px;top:${row * tileSize}px;width:${(end - start + 1) * tileSize}px`} aria-hidden="true"></div>{/each}
     <div class="house-spec-prop papers-prop">FLOOR PAPERS</div><div class="house-spec-prop ledger-prop">VOTE LEDGER</div><div class="house-spec-prop briefing-prop">BRIEFING TABLE</div>
     <div class="message-board house-board-west" aria-hidden="true"><b>STUDY BOARD</b><i></i><i></i></div><div class="message-board house-board-east" aria-hidden="true"><b>STUDY BOARD</b><i></i><i></i></div><div class="message-board house-board-south" aria-hidden="true"><b>FLOOR NOTES</b><i></i><i></i></div>
