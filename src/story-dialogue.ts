@@ -97,7 +97,7 @@ export const senateStoryBeats = {
 } as const;
 
 export const abnerMendozaPressRoomDialogue = {
-  introduction: 'Abner Mendoza, Press Room Correspondent: “I cover the explanation after the announcement. Before I write a headline, tell me what a family should understand about the Connected Classrooms Act.”',
+  introduction: '“Welcome to the Press Room. I explain the news after the announcement is made. Before I face the cameras, let us get your bill straight. What do you want to know?”',
   amendmentAvailable: '“You can point to a committee detail that is actually on your Living Bill Scroll. A clear explanation is stronger than a long one.”',
   noAmendmentYet: '“The bill has a broad purpose, but the committee has not added its working details yet. Say what is true now, and do not pretend the draft promises more than it does.”',
   kaneScout: '“The Anchor likes a statement with edges. He does not need you to agree with him; he needs to hear what you will stand for. Notebook note: Sen. Kane responds best to {trait} communication.”',
@@ -168,8 +168,8 @@ export const committeeDialogue = {
   otisReadyFailure: 'Rep. Reinholt: “No preparation tool today. That is not a judgment on you, but I cannot approve this check.”',
   booneHold: 'Rep. Boone: “Before I move this amendment, I need the Clerk to confirm one procedural point. Help Clerk Tanaka with the civic question, then return.”',
   clerkSuccess: 'Clerk Tanaka: “Confirmed. The record is complete. Representative Boone can now act on the amendment.”',
-  pass: 'Committee Clerk Hiroshi Tanaka: “Four approvals. In this classroom model, the markup passes and the bill returns to the House with stronger details.”',
-  incomplete: 'Committee Clerk Hiroshi Tanaka: “The committee did not reach four approvals. The bill returns to the House with the details it did secure and more coalition work ahead.”'
+  pass: 'Committee Clerk Hiroshi Tanaka: “That is enough support. In this classroom model, the markup passes and the bill returns to the House with stronger details.”',
+  incomplete: 'Committee Clerk Hiroshi Tanaka: “The committee did not add enough changes to give its full support. The bill returns to the House with the details it did secure and more coalition work ahead.”'
 } as const;
 
 export const ovalOfficeDialogue = {

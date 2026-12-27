@@ -128,6 +128,8 @@ h1, h2, h3, p { margin-top: 0; }
 .house-controls { position:fixed; left:50%; bottom:12px; z-index:15; display:flex; gap:6px; transform:translateX(-50%); }.house-controls button { width:44px; height:40px; color:#17233a; border:3px solid #f4dfaa; background:#e8b956; font-weight:800; }
 .leader-directory{position:fixed;left:12px;bottom:12px;z-index:16;width:230px;color:#f5ead0;border:3px solid #d3be86;background:#1a2a43;font:.56rem 'Chivo Mono'}.leader-directory summary{padding:9px;cursor:pointer;font-weight:800;color:#f4dfaa}.leader-directory div{max-height:210px;overflow:auto;padding:6px;display:grid;gap:5px}.leader-directory button{padding:7px;color:#17233a;border:2px solid #d3be86;background:#f0dfb3;text-align:left;font:.55rem 'Chivo Mono';font-weight:800}
 .sr-only{position:fixed;left:10px;bottom:110px;z-index:50;width:auto;height:auto;padding:7px 10px;overflow:visible;clip:auto;color:#17233a;background:#f0dfb3;border:2px solid #8b5c2f;font:.55rem 'Chivo Mono'}
+/* The announcement banner stays out of sight until it has something to say. */
+.sr-only:empty{padding:0;border:0}
 .leader-contact-panel{width:min(700px,100%);max-height:90vh;position:relative;overflow:auto;padding:28px;color:#17233a;background:#f0e5c8;border:5px solid #11192b;outline:3px solid #d5ad55;box-shadow:14px 14px 0 rgba(0,0,0,.45)}.leader-contact-panel h2{margin:5px 0 12px;font:700 1.8rem 'Pixelify Sans'}.leader-contact-panel>p:not(.eyebrow){font-size:.68rem;line-height:1.6}.leader-contact-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.leader-contact-list button{padding:11px;color:#f5ead0;border:3px solid #4a6078;background:#263f5c;text-align:left}.leader-contact-list b{display:block;font:700 .76rem 'Pixelify Sans'}.leader-contact-list span{display:block;margin-top:5px;color:#e8b956;font-size:.52rem}
 .rotunda-station-list{display:flex;max-width:1100px;margin:12px auto;gap:8px;flex-wrap:wrap;justify-content:center}.rotunda-station-list button{padding:9px;color:#f5ead0;border:2px solid #d3be86;background:#1a2a43;font:700 .58rem 'Pixelify Sans'}.rotunda-station-list button.locked{opacity:.5}.rotunda-station-list span{display:block;color:#e8b956;font-size:.44rem}.rotunda-playfield{min-width:980px}
 .rotunda-playfield{border-radius:0!important;height:min(920px,78vh)!important;min-height:720px!important}
@@ -822,7 +824,7 @@ h1, h2, h3, p { margin-top: 0; }
   font-size: .44rem;
 }
 .viewport.illustrated-house .nameplate span { display: none; }
-.house-background-walkers { position: absolute; inset: 0; z-index: 3; pointer-events: none; }.house-background-walkers i { position: absolute; display: block; width: 70px; height: 70px; transform: translate(-50%, -50%); background: var(--sprite-image) 0 0 / 400% 400%; image-rendering: pixelated; opacity: .82; filter: drop-shadow(3px 4px rgba(25, 58, 59, .28)); }
+
 
 /* House side rooms use 40px-aligned entrances, matching the movement grid. */
 .viewport.illustrated-house .caucus, .viewport.illustrated-house .cloakroom { display: none; }
@@ -1466,15 +1468,12 @@ h1, h2, h3, p { margin-top: 0; }
 .house-spec-world::before { background:none !important; opacity:0 !important; }
 .house-spec-hallway { left:528px !important; top:1776px !important; width:8160px !important; height:96px !important; box-sizing:border-box; border:0 !important; background:#d8d7c5 url('/assets/modern-interiors/Rotunda%20Graphics/cream-marble-pixel-art.png') 0 0 / 192px 192px repeat !important; }
 .house-spec-hallway::before { display:none; }
-.house-spec-hallway-entrance { position:absolute; z-index:2; left:4560px; top:1728px; width:192px; height:48px; background:#d8d7c5 url('/assets/modern-interiors/Rotunda%20Graphics/cream-marble-pixel-art.png') 0 0 / 192px 192px repeat; }
 .house-wall-run { position:absolute; z-index:9; height:48px; background:#9fa6a6 url('/assets/modern-interiors/Rotunda%20Graphics/light-gray-stone-tile.png') 0 0 / 48px 48px repeat; pointer-events:none; }
 .house-sheet-floor { position:absolute; z-index:1; background-position:0 0; background-repeat:repeat; pointer-events:none; }
-.floor-chamber { left:1776px; top:96px; width:5376px; height:1200px; background-color:#7e2629; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/Red%20Carpet%20Tile.png'); background-size:192px 192px; }
-.floor-gallery { z-index:2; left:1824px; top:144px; width:5232px; height:144px; background-color:#7e2629; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/Red%20Carpet%20Tile.png'); background-size:192px 192px; }
-.floor-west-caucus { left:48px; top:192px; width:912px; height:480px; }.floor-east-caucus { left:7248px; top:192px; width:912px; height:480px; }.floor-west-cloak { left:1152px; top:192px; width:432px; height:1104px; }.floor-east-cloak { left:7248px; top:192px; width:432px; height:1104px; }
+/* Floor positions and sizes come from house-map.ts; only the materials live here. */
+.floor-chamber, .floor-gallery { background-color:#7e2629; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/Red%20Carpet%20Tile.png'); background-size:192px 192px; }
 .floor-west-caucus, .floor-east-caucus, .floor-west-cloak, .floor-east-cloak { background-color:#8c6846; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/Wood%20Floor%20Tile.png'); background-size:192px 192px; }
-.floor-committee { left:3264px; top:1584px; width:2400px; height:144px; }.floor-connector { left:4176px; top:1344px; width:528px; height:240px; }.floor-hall { left:432px; top:1776px; width:8256px; height:96px; }
-.floor-committee, .floor-connector, .floor-hall { background-color:#9d9a91; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/Stone%20Floor%20Tile.png'); background-size:192px 192px; }
+.floor-committee, .floor-connector, .floor-hall, .floor-hall-entrance, .floor-dc-exit, .floor-west-upper-door, .floor-west-lower-door, .floor-east-upper-door, .floor-east-lower-door { background-color:#9d9a91; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/Stone%20Floor%20Tile.png'); background-size:192px 192px; }
 
 /* The worksheet-derived floor layer must sit above the legacy room boxes.
    Those boxes still hold labels, props, and interaction positions, but no longer
@@ -1482,21 +1481,75 @@ h1, h2, h3, p { margin-top: 0; }
 .house-sheet-floor { z-index:3; }
 .house-spec-room, .house-spec-chamber, .house-spec-committee, .house-spec-hallway, .house-spec-connector { background-image:none !important; background-color:transparent !important; }
 .house-spec-gallery { z-index:4; background:transparent !important; border-color:transparent; box-shadow:none; }
-.house-spec-rostrum, .house-spec-desks, .house-spec-prop, .house-spec-door, .house-ben, .message-board, .house-background-walkers, .npc, .player { z-index:5; }
+.house-spec-rostrum, .house-spec-desks, .house-spec-prop, .house-spec-door, .house-ben, .message-board, .npc, .player { z-index:5; }
 
 /* House sheet floor key: M is chamber marble, G is the gallery carpet,
    W is the caucus/cloakroom wood, and S is the stone connector/hallway. */
 .house-spec-gallery { background:#7e2629 url('/assets/modern-interiors/Rotunda%20Graphics/Red%20Carpet%20Tile.png') 0 0 / 192px 192px repeat !important; }
 .house-spec-room { background:#8c6846 url('/assets/modern-interiors/Rotunda%20Graphics/Wood%20Floor%20Tile.png') 0 0 / 192px 192px repeat !important; }
-.house-spec-connector, .house-spec-committee, .house-spec-hallway, .house-spec-hallway-entrance { background:#9d9a91 url('/assets/modern-interiors/Rotunda%20Graphics/Stone%20Floor%20Tile.png') 0 0 / 192px 192px repeat !important; }
+.house-spec-connector, .house-spec-committee, .house-spec-hallway { background:#9d9a91 url('/assets/modern-interiors/Rotunda%20Graphics/Stone%20Floor%20Tile.png') 0 0 / 192px 192px repeat !important; }
 .house-spec-chamber { background:#d8d7c5 url('/assets/modern-interiors/Rotunda%20Graphics/cream-marble-pixel-art.png') 0 0 / 192px 192px repeat !important; }
 .house-spec-door { z-index:10; width:192px; height:144px; padding:0; border:0; background-color:#9fa6a6; background-image:url('/assets/modern-interiors/Rotunda%20Graphics/capitol-doorway-transparent.png'),url('/assets/modern-interiors/Rotunda%20Graphics/light-gray-stone-tile.png'); background-position:center,0 0; background-size:contain,48px 48px; background-repeat:no-repeat,repeat; box-shadow:none; color:transparent; text-shadow:none; }
 .house-spec-door::after { content:'ENTER'; position:absolute; left:50%; bottom:-16px; transform:translateX(-50%); padding:4px 7px; color:#f8e8bc; border:3px solid #38291d; background:#345e5b; box-shadow:2px 3px rgba(27,48,48,.35); font:700 .38rem 'Pixelify Sans',sans-serif; white-space:nowrap; }
 .house-spec-desks i { width:96px; height:96px; border:0; background:transparent url('/assets/modern-interiors/Rotunda%20Graphics/library_reading_desk.png.png') center / contain no-repeat; box-shadow:none; }.house-spec-desks i::after { display:none; }
 .placed-house-prop { position:absolute; z-index:6; width:var(--prop-width); height:var(--prop-height); padding:0; border:0; appearance:none; background-color:transparent; background-position:center; background-repeat:no-repeat; background-size:100% 100%; box-shadow:none; cursor:default; transform:rotate(var(--prop-rotation)) scaleX(var(--prop-mirror,1)); transform-origin:center; }.placed-house-prop.prop-desk { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/library_reading_desk.png.png'); }.placed-house-prop.prop-chair { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/library_chair.png.png'); }.placed-house-prop.prop-table { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/wooden-reading-desk-pixel-a.png'); }.placed-house-prop.prop-lectern { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/bill-scroll-lectern-pixel-a.png'); }.placed-house-prop.prop-bookshelf { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/pixel-art-bookshelf.png'); }.placed-house-prop.prop-bench { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/wooden-bench-pixel-art.png'); }.placed-house-prop.prop-statue { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/rpg-statue-prop-16bit.png'); }.placed-house-prop.prop-display-case { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/pixel-art-display-case.png'); }.placed-house-prop.prop-message-board { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/civics_exhibit_case.png.png'); }.placed-house-prop.prop-paper-table { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/wooden-reading-desk-pixel-a.png'); }.placed-house-prop.prop-carpet { background:#7e2629 url('/assets/modern-interiors/Rotunda%20Graphics/Red%20Carpet%20Tile.png') center / 192px 192px repeat; }.placed-house-prop.prop-column { background-image:url('/assets/modern-interiors/Rotunda%20Graphics/capitol-column-pixel-art.png'); }.placed-house-prop.selected { z-index:11; outline:5px solid #f2cf70; outline-offset:2px; filter:drop-shadow(0 0 7px #f2cf70); cursor:pointer; }
 .house-builder { position:fixed; z-index:120; top:76px; right:16px; width:min(292px,calc(100vw - 32px)); max-height:calc(100vh - 100px); overflow:auto; padding:14px; color:#f8e8bc; border:5px solid #38291d; outline:3px solid #d2ab5c; background:#294f56; box-shadow:7px 8px rgba(14,31,35,.52); font:700 .55rem/1.45 'Chivo Mono',monospace; }.house-builder header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }.house-builder h2,.house-builder p { margin:0; }.house-builder header p { color:#ecca72; font-size:.43rem; letter-spacing:.12em; }.house-builder h2 { font:700 1rem 'Pixelify Sans',sans-serif; }.house-builder input,.house-builder select { box-sizing:border-box; width:100%; margin:6px 0 10px; padding:8px; color:#21180f; border:3px solid #38291d; background:#f7e9bf; font:700 .62rem 'Chivo Mono',monospace; }.house-builder label { display:block; color:#f1ca71; }.house-builder button { margin:3px; padding:7px; color:#f8e8bc; border:3px solid #38291d; background:#466f6b; font:800 .45rem 'Chivo Mono',monospace; }.house-builder .builder-primary { width:calc(100% - 6px); color:#23180f; background:#edc76f; }.house-builder .builder-toggle { margin:10px 0; color:#f8e8bc; font-size:.48rem; }.house-builder .builder-toggle input { width:auto; margin:0 5px 0 0; vertical-align:middle; }.house-builder .builder-location { margin:8px 0; color:#d3e2cc; font-size:.43rem; }.house-builder .builder-selection { margin:9px 0; padding:8px; border:3px solid #c39850; background:#1f4149; }.house-builder .builder-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }.house-builder .builder-grid button:first-child { grid-column:2; }.house-builder .builder-actions { display:flex; flex-wrap:wrap; gap:2px; margin-top:7px; }.house-builder .builder-actions button { flex:1 1 72px; margin:0; }.house-builder .danger { background:#8d403d; }.house-builder .builder-file { display:none; }.house-builder .builder-error { margin:7px 0; color:#ffd0b7; font-size:.45rem; }
-.door-west-caucus { left:1104px; top:336px; }.door-east-caucus { left:7920px; top:336px; }.door-west-cloak { left:1728px; top:336px; }.door-east-cloak { left:7296px; top:336px; }
-.house-floor-link { position:absolute; z-index:1; background:#9d9a91 url('/assets/modern-interiors/Rotunda%20Graphics/Stone%20Floor%20Tile.png') 0 0 / 192px 192px repeat; }.house-link-west-upper { left:1104px; top:480px; width:816px; height:96px; }.house-link-west-lower { left:1728px; top:960px; width:192px; height:96px; }.house-link-east-upper { left:7248px; top:480px; width:768px; height:96px; }.house-link-east-lower { left:7248px; top:960px; width:144px; height:96px; }
+.door-west-caucus { left:1104px; top:336px; }.door-east-caucus { left:7824px; top:336px; }.door-west-cloak { left:1728px; top:336px; }.door-east-cloak { left:7248px; top:336px; width:144px; }
+.house-spec-world .house-board-south { z-index:10; }
+/* The rostrum art is 276 x 84 pixel units, drawn at 4px each to fill 23 x 7 tiles. */
+.house-rostrum { z-index:4; background:url('/assets/house/house-rostrum.svg') 0 0 / 100% 100% no-repeat; }
+.house-spec-world .house-ben { left:4672px; top:466px; }
+.placed-house-prop.prop-lectern { background-image:url('/assets/house/house-lectern.png'); }
+/* Characters stand in the middle of their tile, not on its top-left corner. */
+.house-spec-world .npc, .house-spec-world .player { margin:24px 0 0 24px; }
+
+/* Woven stars keep the wide chamber carpet from reading as one flat color. */
+.house-sheet-floor.floor-chamber { background-image:url('/assets/house/house-carpet-stars.svg'), url('/assets/modern-interiors/Rotunda%20Graphics/Red%20Carpet%20Tile.png') !important; background-size:192px 192px !important; }
+/* House furniture art, trimmed so each piece fills its footprint. */
+.placed-house-prop.prop-desk { background-image:url('/assets/house/house-desk.png'); }
+.placed-house-prop.prop-chair { background-image:url('/assets/house/house-chair.png'); }
+.placed-house-prop.prop-bench { background-image:url('/assets/house/house-bench.png'); }
+.placed-house-prop.prop-bookshelf { background-image:url('/assets/house/house-bookshelf.png'); }
+.placed-house-prop.prop-column { background-image:url('/assets/house/house-column.png'); }
+.placed-house-prop.prop-display-case { background-image:url('/assets/house/house-display-case.png'); }
+.placed-house-prop.prop-exhibit-case { background-image:url('/assets/house/house-exhibit-case.png'); }
+.placed-house-prop.prop-pedestal { background-image:url('/assets/house/house-pedestal.png'); }
+.placed-house-prop.prop-statue-standing { background-image:url('/assets/house/house-statue-standing.png'); }
+.placed-house-prop.prop-statue-seated { background-image:url('/assets/house/house-statue-seated.png'); }
+.placed-house-prop.prop-statue-orator { background-image:url('/assets/house/house-statue-orator.png'); }
+.placed-house-prop.prop-medallion { background-image:url('/assets/house/house-medallion.png'); }
+.placed-house-prop.prop-flag { background-image:url('/assets/house/house-flag.svg'); }
+.placed-house-prop.prop-plant { background-image:url('/assets/house/house-plant.svg'); }
+.placed-house-prop.prop-railing { background-image:url('/assets/house/house-railing.svg'); }
+.placed-house-prop.prop-sofa { background-image:url('/assets/house/house-sofa.svg'); }
+.placed-house-prop.prop-conference-table { background-image:url('/assets/house/house-conference-table.svg'); }
+.placed-house-prop.prop-lockers { background-image:url('/assets/house/house-lockers.svg'); }
+.placed-house-prop.prop-coat-rack { background-image:url('/assets/house/house-coat-rack.svg'); }
+.placed-house-prop.prop-water-cooler { background-image:url('/assets/house/house-water-cooler.svg'); }
+.placed-house-prop.prop-window { background-image:url('/assets/house/house-window.svg'); }
+.placed-house-prop.prop-painting-portrait { background-image:url('/assets/house/house-painting-portrait.svg'); }
+.placed-house-prop.prop-painting-capitol { background-image:url('/assets/house/house-painting-capitol.svg'); }
+.placed-house-prop.prop-table { background-image:url('/assets/house/house-desk.png'); }
+.placed-house-prop.prop-rug { border:6px solid #d6b15a; outline:4px solid #17304d; outline-offset:-12px; background:url('/assets/house/house-carpet-stars.svg') 0 0 / 192px 192px, #24446b; }
+.placed-house-prop.layer-solid, .placed-house-prop.layer-wall { z-index:10; background-size:contain; background-position:center bottom; }
+.placed-house-prop.prop-railing, .placed-house-prop.prop-conference-table { background-size:100% 100%; }
+.placed-house-prop.layer-solid { filter:drop-shadow(3px 4px rgba(25,58,59,.28)); }
+.placed-house-prop.layer-floor { z-index:4; }
+
+/* Study tables: real furniture with a small name plate instead of a sign on the floor. */
+.house-spec-world .house-spec-prop { z-index:10; width:144px; height:96px; min-height:0; margin-top:-48px; padding:0; place-items:end center; border:0; background:center / 100% 100% no-repeat; box-shadow:none; filter:drop-shadow(3px 4px rgba(25,58,59,.28)); }
+.house-spec-world .house-spec-prop span { transform:translateY(12px); padding:3px 6px; color:#f8e8bc; border:2px solid #38291d; background:#345e5b; }
+.house-spec-world .papers-prop { background-image:url('/assets/house/house-table-papers.svg'); }
+.house-spec-world .ledger-prop { background-image:url('/assets/house/house-table-ledger.svg'); }
+.house-spec-world .briefing-prop { background-image:url('/assets/house/house-table-briefing.svg'); }
+/* People are drawn over the furniture they stand in front of. */
+.viewport.illustrated-house { isolation:isolate; }
+.viewport.illustrated-house .house-spec-world .npc, .viewport.illustrated-house .house-spec-world .player, .viewport.illustrated-house .house-spec-world .house-ben { z-index:12; }
+.viewport.illustrated-house .house-spec-world .zone-prompt { z-index:13; }
+.house-crowd { position:absolute; inset:0; z-index:11; pointer-events:none; }
+.house-crowd i { position:absolute; left:-10px; top:-16px; display:block; width:68px; height:68px; background:var(--sprite-image) 0 var(--sprite-row) / 400% 400%; image-rendering:pixelated; filter:drop-shadow(3px 4px rgba(25,58,59,.28)); transition:transform var(--step-time) linear; }
+.house-crowd i.walking { animation:crowd-walk .8s steps(4,jump-none) infinite; }
+@keyframes crowd-walk { from { background-position-x:0; } to { background-position-x:100%; } }
 
 /* Civic silhouettes make the large D.C. map legible at a glance. */
 .dc-site i{position:relative;overflow:visible}.dc-site i::before,.dc-site i::after{content:'';position:absolute}.dc-capitol i{width:150px;height:70px;border-color:#52676a;background:linear-gradient(#e9dfc6 0 28%,#b2b8a8 29% 34%,#e4d8bc 35%)}.dc-capitol i::before{left:39px;top:-43px;width:62px;height:53px;border:6px solid #52676a;border-bottom:0;border-radius:62px 62px 0 0;background:#dfd5bd}.dc-capitol i::after{left:11px;right:11px;bottom:8px;height:25px;background:repeating-linear-gradient(90deg,#596d70 0 7px,transparent 7px 19px)}.dc-white-house i{width:155px;height:72px;border-color:#52676a;background:linear-gradient(#f4f0df 0 70%,#9cae91 70%)}.dc-white-house i::before{left:40px;top:-26px;width:66px;height:28px;border:5px solid #52676a;border-bottom:0;background:#f4f0df}.dc-white-house i::after{left:15px;right:15px;bottom:9px;height:25px;background:repeating-linear-gradient(90deg,#65777a 0 7px,transparent 7px 18px)}.dc-monument i{width:32px;height:144px;border-color:#52676a;background:linear-gradient(90deg,#c8c8bc,#f1eee2 48%,#b2b4ad);clip-path:polygon(50% 0,100% 100%,0 100%)}.dc-lincoln i{width:155px;height:70px;border-color:#52676a;background:#ded8c5}.dc-lincoln i::before{left:18px;right:18px;top:-25px;height:25px;border:5px solid #52676a;background:#ddd5be;clip-path:polygon(50% 0,100% 100%,0 100%)}.dc-lincoln i::after{left:18px;right:18px;bottom:8px;height:30px;background:repeating-linear-gradient(90deg,#647477 0 7px,transparent 7px 18px)}.dc-library i,.dc-court i{width:130px;height:66px;border-color:#52676a;background:#e4d7b7}.dc-library i::after,.dc-court i::after{left:12px;right:12px;bottom:8px;height:26px;background:repeating-linear-gradient(90deg,#637375 0 7px,transparent 7px 18px)}.dc-court i::before{left:34px;top:-27px;width:52px;height:27px;border:5px solid #52676a;border-bottom:0;border-radius:50px 50px 0 0;background:#e3dcc8}
@@ -1548,6 +1601,31 @@ h1, h2, h3, p { margin-top: 0; }
 .dc-v2-plan .dc-monument .dc-pack-landmark, .dc-v2-plan .dc-tourists .dc-pack-landmark { background-size: 100% 100%; }
 .dc-v2-plan .dc-cafe .dc-pack-landmark { background-repeat: no-repeat; background-position: center bottom; background-size: contain; }
 
+
+/* Borderless ground tiles, so lawns and water read as continuous. */
+.dc-v2-plan .dc-ground { background:#5f7f3c url('/assets/dc-tiles/grass-seamless.png') 0 0 / 192px 144px repeat !important; }
+.dc-v2-plan .dc-river-tiles { background:#14505f url('/assets/dc-tiles/water-seamless.png') 0 0 / 192px 144px repeat; }
+.dc-v2-plan .dc-river-tiles { box-sizing:border-box; width:480px; border-left:10px solid #cfc6b0; box-shadow:inset 4px 0 0 #6f6a5d, inset 12px 0 0 rgba(10,40,52,.35); }
+.dc-v2-plan .dc-river-tiles i { display:none; }
+.dc-v2-plan .dc-site.dc-reflecting .dc-pack-landmark { background-image:url('/assets/dc-tiles/water-seamless.png') !important; background-size:192px 144px; box-sizing:border-box; border:8px solid #cfc6b0; box-shadow:inset 0 0 0 4px #6f6a5d; }
+
+/* D.C. streets: asphalt, curbs, parking lines, and a double yellow center line. Positions come from dc-map.ts. */
+.dc-street-surface { position:absolute; z-index:1; background:linear-gradient(#c9c2ae 0 7px,#8d8878 7px 10px,transparent 10px calc(100% - 10px),#8d8878 calc(100% - 10px) calc(100% - 7px),#c9c2ae calc(100% - 7px)), linear-gradient(transparent calc(50% - 5px),#e2bd4f calc(50% - 5px) calc(50% - 2px),transparent calc(50% - 2px) calc(50% + 2px),#e2bd4f calc(50% + 2px) calc(50% + 5px),transparent calc(50% + 5px)), repeating-linear-gradient(90deg,#d9d8cc 0 22px,transparent 22px 48px) 0 47px / 100% 3px no-repeat, repeating-linear-gradient(90deg,#d9d8cc 0 22px,transparent 22px 48px) 0 142px / 100% 3px no-repeat, #43494d; }
+.dc-street-surface.down { background:linear-gradient(90deg,#c9c2ae 0 7px,#8d8878 7px 10px,transparent 10px calc(100% - 10px),#8d8878 calc(100% - 10px) calc(100% - 7px),#c9c2ae calc(100% - 7px)), linear-gradient(90deg,transparent calc(50% - 5px),#e2bd4f calc(50% - 5px) calc(50% - 2px),transparent calc(50% - 2px) calc(50% + 2px),#e2bd4f calc(50% + 2px) calc(50% + 5px),transparent calc(50% + 5px)), repeating-linear-gradient(#d9d8cc 0 22px,transparent 22px 48px) 47px 0 / 3px 100% no-repeat, repeating-linear-gradient(#d9d8cc 0 22px,transparent 22px 48px) 142px 0 / 3px 100% no-repeat, #43494d; }
+.dc-bridge { position:absolute; z-index:1; box-sizing:content-box; margin-top:-14px; border-block:14px solid #cfc6b0; box-shadow:0 -3px 0 #6f6a5d, 0 3px 0 #6f6a5d, 0 13px 0 rgba(10,40,52,.45); }
+.dc-junction { position:absolute; z-index:1; box-sizing:border-box; border:0 solid #c9c2ae; background:#43494d; }
+.dc-junction.west { border-left-width:7px; }.dc-junction.east { border-right-width:7px; }.dc-junction.north { border-top-width:7px; }.dc-junction.south { border-bottom-width:7px; }
+.dc-zebra { position:absolute; z-index:1; box-sizing:border-box; border:solid #43494d; border-width:0 6px; background:repeating-linear-gradient(#43494d 0 12px,#ece8d8 12px 24px); }
+.dc-zebra.down { border-width:6px 0; background:repeating-linear-gradient(90deg,#43494d 0 12px,#ece8d8 12px 24px); }
+/* Vehicle art points up; each car is rotated to face the way it travels. */
+.dc-vehicle { position:absolute; z-index:4; left:-21px; top:-36px; width:42px; height:72px; background:var(--vehicle) center / contain no-repeat; filter:drop-shadow(0 0 3px rgba(12,24,28,.6)); pointer-events:none; }
+.dc-vehicle.driving { z-index:5; transition:transform var(--tick) linear; }
+/* Landmarks are drawn exactly on the tiles they block, with the name plate underneath. */
+.dc-v2-plan .dc-site { box-sizing:border-box; width:var(--footprint-width); height:var(--footprint-height); min-height:0; transform:none !important; }
+.dc-v2-plan .dc-site b, .dc-v2-plan .dc-site small { position:relative; left:50%; display:block; width:max-content; max-width:none; margin:0; transform:translateX(-50%); color:#f8e8bc; border:3px solid #38291d; background:#345e5b; text-shadow:none; white-space:nowrap; }
+.dc-v2-plan .dc-site b { margin-top:4px; padding:5px 9px; font:700 .8rem 'Pixelify Sans',sans-serif; }
+.dc-v2-plan .dc-site small { margin-top:-3px; padding:3px 7px; color:#e8ca78; font:800 .5rem 'Chivo Mono',monospace; }
+.dc-v2-plan .player, .dc-v2-plan .dc-path-walker { margin:24px 0 0 24px; }
 
 /* West Wing details frame the player path without changing room targets. */
 .west-wing-portrait{position:absolute;z-index:1;top:150px;width:98px;height:70px;padding-top:51px;color:#f4e5bd;border:6px solid #526f70;background:linear-gradient(135deg,#618d87,#315d62);box-shadow:4px 5px 0 rgba(38,73,71,.25);text-align:center;font:700 .36rem 'Chivo Mono',monospace}.west-wing-portrait::before{content:'';position:absolute;left:34px;top:8px;width:24px;height:34px;border:3px solid #264c53;border-radius:45% 45% 36% 36%;background:#d7a17c}.portrait-washington{left:125px}.portrait-lincoln{right:125px}.west-wing-flag{position:absolute;z-index:1;top:235px;width:9px;height:145px;background:#8b6d43}.west-wing-flag::after{content:'';position:absolute;top:4px;width:58px;height:39px;background:repeating-linear-gradient(0deg,#f5ead0 0 5px,#b34d4a 5px 10px)}.flag-west{left:166px}.flag-west::after{left:8px}.flag-east{right:166px}.flag-east::after{right:8px}.west-wing-console{position:absolute;z-index:1;top:398px;width:110px;height:42px;border:5px solid #516e70;background:#a6764b;box-shadow:4px 5px 0 rgba(38,73,71,.24)}.west-wing-console i{position:absolute;top:7px;width:29px;height:19px;border:2px solid #8b7049;background:#f4e4b7;transform:rotate(-7deg)}.west-wing-console i:first-child{left:14px}.west-wing-console i:last-child{right:14px;transform:rotate(8deg)}.console-west{left:105px}.console-east{right:105px}
@@ -1610,3 +1688,88 @@ h1, h2, h3, p { margin-top: 0; }
   .site-main h1 { font-size: 2rem; }
   .site-card { padding: 15px; }
 }
+
+/* Caucus rooms: one shared layout, blue for Democrats (west) and red for Republicans (east). */
+.party-D { --party:#24508f; --party-dark:#142f57; --party-mid:#1d4173; --party-light:#4470b0; --party-carpet:url('/assets/house/caucus-carpet-blue.png'); }
+.party-R { --party:#97292f; --party-dark:#571519; --party-mid:#7a1f25; --party-light:#b0444a; --party-carpet:url('/assets/house/caucus-carpet-red.png'); }
+.house-room-map.party-room { background:linear-gradient(var(--party-dark), var(--party)); }
+.house-room-map.party-room .house-room-playfield.modern-interior-room { outline-color:var(--party-dark); background:var(--party-dark) !important; }
+.party-room .room-camera { background:url('/assets/house/house-carpet-stars.svg') 0 0 / 192px 192px, var(--party-carpet) 0 0 / 192px 192px; }
+.party-room .room-camera::after { display:none; }
+.caucus-decor { position:absolute; inset:0; pointer-events:none; }
+.caucus-decor > * { position:absolute; }
+.caucus-decor img { height:auto; image-rendering:pixelated; filter:drop-shadow(3px 4px rgba(12,20,32,.35)); }
+.caucus-wall { inset:0 0 auto; height:140px; box-sizing:border-box; border-bottom:8px solid #d6b15a; background:linear-gradient(transparent 0 96px, #4a2c1b 96px 100px, #6b4128 100px), repeating-linear-gradient(90deg, var(--party) 0 24px, var(--party-mid) 24px 48px); box-shadow:0 8px rgba(12,20,32,.28); }
+.caucus-plaque { left:410px; top:6px; z-index:1; display:grid; justify-items:center; box-sizing:border-box; width:180px; height:124px; padding:6px; border:5px solid #d6b15a; outline:3px solid #2b1a12; background:#f6efdc; color:var(--party-dark); }
+.caucus-plaque img { width:88px; filter:none; }
+.caucus-plaque b { font:700 .78rem 'Pixelify Sans',sans-serif; white-space:nowrap; }
+.caucus-plaque small { font:800 .5rem 'Chivo Mono',monospace; }
+.caucus-rug { left:250px; top:250px; width:500px; height:300px; box-sizing:border-box; border:8px solid #d6b15a; outline:4px solid var(--party-dark); outline-offset:-18px; background:repeating-linear-gradient(45deg, var(--party) 0 24px, var(--party-light) 24px 48px); }
+.caucus-doormat { left:420px; bottom:0; width:160px; height:54px; box-sizing:border-box; border:5px solid #d6b15a; border-bottom:0; background:var(--party-dark); }
+.caucus-npc { position:absolute; display:grid; justify-items:center; width:140px; margin:-40px 0 0 -70px; padding:0; border:0; background:none; cursor:pointer; }
+.caucus-npc i, .caucus-aide { display:block; width:68px; height:68px; background-position:0 0; background-size:400% 400%; image-rendering:pixelated; filter:drop-shadow(3px 4px rgba(12,20,32,.35)); }
+.caucus-npc span { position:absolute; top:-18px; left:calc(50% + 14px); display:grid; place-items:center; width:20px; height:20px; border:2px solid #fff1c8; border-radius:50%; background:#e0b04c; color:#38291d; font:800 .7rem 'Chivo Mono',monospace; }
+.caucus-npc b { padding:4px 7px; border:3px solid #38291d; background:var(--party); color:#fff6dc; font:800 .56rem 'Chivo Mono',monospace; white-space:nowrap; }
+.caucus-npc:hover i, .caucus-npc:focus-visible i { filter:drop-shadow(0 0 6px #f0c969); }
+.caucus-aide { left:0; top:0; animation:caucus-step .8s steps(4,jump-none) infinite, caucus-pace 14s linear infinite; }
+.caucus-aide.aide-one { top:180px; }
+.caucus-aide.aide-two { top:566px; animation-delay:0s,-7s; }
+@keyframes caucus-step { from { background-position-x:0; } to { background-position-x:100%; } }
+@keyframes caucus-pace { 0% { transform:translateX(260px); background-position-y:66.667%; } 49.9% { transform:translateX(670px); background-position-y:66.667%; } 50% { transform:translateX(670px); background-position-y:33.333%; } 99.9% { transform:translateX(260px); background-position-y:33.333%; } 100% { transform:translateX(260px); background-position-y:66.667%; } }
+@media (prefers-reduced-motion: reduce) { .caucus-aide { transform:translateX(300px); } .caucus-aide.aide-two { transform:translateX(620px); } }
+.party-room .house-room-playfield.grid-room .room-study-find { left:84px; top:470px; width:120px; min-height:76px; padding:6px; }
+.party-room .house-room-playfield.grid-room .room-scout { left:36px; top:616px; width:120px; height:76px; padding:6px; }
+.party-room .house-room-playfield.grid-room .room-staffer { left:730px; top:460px; width:140px; height:auto; animation:none; }
+.party-room .house-room-playfield.grid-room .room-staffer i { width:68px; height:68px; }
+.party-room .house-room-playfield.grid-room .room-staffer b { width:max-content; margin:0 auto; padding:4px 7px; border:3px solid #38291d; color:#fff6dc; text-shadow:none; }
+.party-room .house-room-playfield.grid-room :is(.room-study-find, .room-scout, .room-staffer) b { font:800 .56rem 'Chivo Mono',monospace; }
+.party-room .room-study-find, .party-room .room-scout, .party-room .room-staffer b { background:var(--party) !important; }
+.house-room-dialog.caucus-guide header { background:var(--party); border-bottom-color:#d6b15a; }
+.house-room-dialog.caucus-guide:focus { outline:3px solid #d4ad5d; }
+.caucus-shared { padding:10px 12px; border-left:6px solid #d6b15a; background:#f6e2a8; }
+.caucus-shared b { display:block; margin-bottom:3px; font-size:.62rem; letter-spacing:.08em; }
+.caucus-topics { display:flex; flex-wrap:wrap; gap:10px; padding:0 22px 16px; }
+.caucus-topics button { flex:1 1 150px; min-height:44px; padding:8px 10px; border:3px solid #38291d; background:#fffaf0; color:#172c38; font:800 .68rem 'Chivo Mono',monospace; cursor:pointer; }
+.caucus-topics button[aria-pressed='true'], .caucus-topics button:hover { background:var(--party); color:#fff6dc; }
+.house-room-dialog p.caucus-note { margin:0; padding:0 22px 14px; font-size:.62rem; }
+
+/* The same colors on the House map. */
+.floor-west-caucus { background-color:#1d4173; background-image:url('/assets/house/house-carpet-stars.svg'),url('/assets/house/caucus-carpet-blue.png'); }
+.floor-east-caucus { background-color:#7a1f25; background-image:url('/assets/house/house-carpet-stars.svg'),url('/assets/house/caucus-carpet-red.png'); }
+.placed-house-prop.prop-conference-table.in-blue-room { background-image:url('/assets/house/house-conference-table-blue.svg'); }
+.placed-house-prop.prop-sofa.in-blue-room { background-image:url('/assets/house/house-sofa-blue.svg'); }
+.placed-house-prop.prop-rug.in-red-room { outline-color:#571519; background-color:#97292f; }
+.house-room-dialog.caucus-guide .room-dialogue p { margin:0 0 12px; font-size:.86rem; line-height:1.55; }
+.house-room-dialog.caucus-guide { max-height:calc(100vh - 36px); overflow:auto; }
+
+/* Cloakrooms share the caucus room frame, with a wood floor and a lounge. */
+.cloak-room .room-camera { background:#8c6846 url('/assets/modern-interiors/Rotunda%20Graphics/Wood%20Floor%20Tile.png') 0 0 / 192px 192px; }
+.cloak-room .caucus-rug { outline-color:#d6b15a; background:url('/assets/house/house-carpet-stars.svg') center / 192px 192px, var(--party-carpet) 0 0 / 192px 192px; }
+
+/* Side rooms: the player and the staffer stand as tall as everyone else. */
+.party-room .house-room-playfield.grid-room .player { transform:translate(-50%, -50%); }
+.party-room .modern-interior-room .player-sprite.sprite-player { left:-3px; top:29px; width:68px; height:68px; }
+.party-room .modern-interior-room .player-sprite.sprite-player i { width:68px; height:68px; }
+.party-room .house-room-playfield.grid-room .room-staffer i { background-image:url('/assets/sprites/crowd/female-congresswoman-1-medium-walk.png'); }
+
+/* House map: the player and named members match the crowd's 68px figures, feet unchanged. */
+.viewport.illustrated-house .house-spec-world .player-sprite.sprite-player i,
+.viewport.illustrated-house .house-spec-world .npc-sprite.sprite-npc i { inset:auto; left:-6px; top:-12px; width:68px; height:68px; }
+
+/* Mr. Ben Venello: his own figure, and the topics he will go over again. */
+.ben-rotunda { height:auto; padding:0; border:0; background:none; color:inherit; cursor:pointer; }
+.ben-rotunda:disabled { cursor:default; }
+.ben-rotunda i, .house-ben i { width:68px; height:68px; background:url('/assets/sprites/crowd/ben-venello-walk.png') 0 0 / 400% 400%; }
+.ben-rotunda.approaching i { background-position:0 66.667%; }
+.ben-rotunda.departing i { background-position:0 33.333%; }
+.ben-rotunda.nearby i { filter:drop-shadow(0 0 6px #f0c969); }
+.ben-review { --party:#283c55; max-height:calc(100vh - 36px); overflow:auto; }
+.ben-review .tutorial-copy { min-height:150px; padding:20px 30px 8px; }
+.ben-review .tutorial-copy p { margin:0 0 12px; }
+
+/* The blue car by the Capitol, and the certificate for using its code word. */
+.car-owner-say { display:flex; gap:10px; padding:0 22px 16px; }
+.car-owner-say input { flex:1; min-width:0; min-height:44px; box-sizing:border-box; padding:8px 12px; border:3px solid #38291d; background:#fffaf0; color:#172c38; font:700 .8rem 'Chivo Mono',monospace; }
+.car-owner-say button { min-height:44px; padding:8px 14px; border:3px solid #38291d; background:#e0b04c; color:#38291d; font:800 .68rem 'Chivo Mono',monospace; cursor:pointer; }
+.cheater-panel { max-height:calc(100vh - 36px); box-sizing:border-box; overflow:auto; }
+.cheater-panel canvas { display:block; width:100%; height:auto; border:4px solid #0b1324; box-sizing:border-box; }

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import Portrait from './Portrait.svelte';
+  import PressRoom from './PressRoom.svelte';
   import { ovalOfficeDialogue } from './story-dialogue';
   import { clampGridPosition } from './grid';
 
   type Room = 'press' | 'prep' | 'oval' | 'lincoln' | 'office-a' | 'office-b';
   type WestWingStop = { id: Room; x: number; y: number; label: string };
-  let { overrideReady, lincolnReady, onshop, onbill, onnotebook, onreturn, onovaloffice, onlincoln }: {
+  let { amendments, overrideReady, lincolnReady, onshop, onbill, onnotebook, onreturn, onovaloffice, onlincoln }: {
+    amendments: string[];
     overrideReady: boolean;
     lincolnReady: boolean;
     onshop: () => void; onbill: () => void; onnotebook: () => void; onreturn: () => void; onovaloffice: () => void; onlincoln: () => void;
@@ -68,9 +69,13 @@
   <footer>{ovalOfficeDialogue.hallway}</footer>
 </main>
 
-  {#if roomOpen === 'press'}<div class="modal-backdrop"><dialog class="west-wing-room" open><button class="close" onclick={() => roomOpen = null}>×</button><div class="abner-card"><Portrait character="abner" name="Abner Mendoza" initials="AM" mood="thoughtful"/><div><p class="eyebrow">PRESS SECRETARY · ABNER MENDOZA</p><h2>PRESS ROOM BRIEFING</h2></div></div><p>{ovalOfficeDialogue.briefingSkeptical}</p><p class="room-note">{ovalOfficeDialogue.hallway}</p><button class="primary" onclick={() => roomOpen = null}>RETURN TO HALLWAY →</button></dialog></div>{/if}
+{#if roomOpen === 'press'}<div class="press-scene"><PressRoom {amendments} onreturn={() => roomOpen = null} /></div>{/if}
  {#if roomOpen === 'prep'}<div class="modal-backdrop"><dialog class="west-wing-room" open><button class="close" onclick={() => roomOpen = null}>×</button><p class="eyebrow">PREPARATION ROOM</p><h2>GET READY</h2><p>{ovalOfficeDialogue.prep}</p><p class="room-note">{ovalOfficeDialogue.hallway}</p><div class="prep-actions"><button onclick={onnotebook}>OPEN NOTEBOOK</button><button onclick={onbill}>OPEN BILL SCROLL</button><button onclick={onshop}>FINAL SHOP COUNTER</button></div><button class="primary" onclick={() => roomOpen = null}>RETURN TO HALLWAY →</button></dialog></div>{/if}
 {#if roomOpen === 'office-a'}<div class="modal-backdrop"><dialog class="west-wing-room" open><button class="close" onclick={() => roomOpen = null}>×</button><p class="eyebrow">OFFICE OF LEGISLATIVE AFFAIRS</p><h2>THE CONGRESSIONAL COUNT</h2><p>A staffer has the day’s floor schedule open beside a stack of call sheets. “The White House cannot pass a bill for Congress,” they say, “but we do need to know who has questions and who needs an answer.”</p><p class="room-note">A map on the wall is covered in tidy pencil marks. Nobody here is pretending the final meeting is a formality.</p><button class="primary" onclick={() => roomOpen = null}>RETURN TO HALLWAY →</button></dialog></div>{/if}
 {#if roomOpen === 'office-b'}<div class="modal-backdrop"><dialog class="west-wing-room" open><button class="close" onclick={() => roomOpen = null}>×</button><p class="eyebrow">WEST WING OPERATIONS</p><h2>KEEPING THE DAY MOVING</h2><p>Schedules, visitor badges, and a half-finished lunch order share one desk. An operations aide smiles. “The Oval Office is ready when you are. We try to make the important moments run on time.”</p><p class="room-note">It is a quiet reminder that government work depends on many people whose names never reach the news.</p><button class="primary" onclick={() => roomOpen = null}>RETURN TO HALLWAY →</button></dialog></div>{/if}
 {#if roomOpen === 'oval'}<div class="modal-backdrop"><dialog class="west-wing-room oval-confirm" open><p class="eyebrow">OVAL OFFICE DOOR</p><h2>{overrideReady ? 'READY TO FINALIZE THE OVERRIDE?' : 'READY FOR THE FINAL MEETING?'}</h2><p>You can still return to the hallway to review your materials. Entering begins the final civics encounter.</p><div class="prep-actions"><button class="primary" onclick={onovaloffice}>{overrideReady ? 'ENTER OVERRIDE CHAMBER →' : 'ENTER OVAL OFFICE →'}</button><button onclick={() => roomOpen = null}>NOT YET</button></div></dialog></div>{/if}
 {#if roomOpen === 'lincoln'}<div class="modal-backdrop"><dialog class="west-wing-room" open><p class="eyebrow">A NOTE FROM THE STAFF</p><h2>ONE FINAL STOP</h2><p>The staffer notices your nearly complete Notebook. “Before the Oval Office, you may want to visit the Lincoln Memorial.”</p><div class="prep-actions"><button class="primary" onclick={onlincoln}>VISIT LINCOLN MEMORIAL →</button><button onclick={() => roomOpen = null}>RETURN TO HALLWAY</button></div></dialog></div>{/if}
+
+<style>
+  .press-scene { position: fixed; inset: 0; z-index: 19; overflow: auto; }
+</style>
