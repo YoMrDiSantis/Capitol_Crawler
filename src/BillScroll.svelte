@@ -1,11 +1,5 @@
 <script lang="ts">
-  const amendments = [
-    { name: 'Reliable Connections Standard', summary: 'Participating schools receive dependable classroom internet and a basic backup connection plan.' },
-    { name: 'Classroom Tools Refresh Fund', summary: 'Schools can replace outdated learning and accessibility equipment on a regular review cycle.' },
-    { name: 'Teacher Ready Grant', summary: 'Schools receive time and training support so teachers can use new tools confidently.' },
-    { name: 'Local Learning and Privacy Plan', summary: 'Districts explain how resources meet local needs and protect student information.' },
-    { name: 'Access for Every Learner', summary: 'Schools identify accessibility needs and provide compatible tools for students who need them.' }
-  ];
+  import { committeeMembers } from './committee-members';
 
   let { committeeStatus, approvedAmendments, onclose }: {
     committeeStatus: string;
@@ -36,12 +30,12 @@
         <p class="committee-hidden-note">The Committee has not released its proposed amendments yet. Once markup is complete, the bill will show which details were considered and approved.</p>
       {:else}
         <div class="amendment-list">
-          {#each amendments as amendment}
-            {@const approved = approvedAmendments.includes(amendment.name)}
+          {#each [...committeeMembers].sort((a, b) => Number(approvedAmendments.includes(b.change)) - Number(approvedAmendments.includes(a.change))) as member (member.id)}
+            {@const approved = approvedAmendments.includes(member.change)}
             <article class:approved>
               <span aria-hidden="true">{approved ? '✓' : '×'}</span>
-              <div><h4>{amendment.name}</h4><p>{amendment.summary}</p></div>
-              <b>{approved ? 'APPROVED' : 'NOT INCLUDED'}</b>
+              <div><h4>{member.change}</h4><p>{member.summary}{approved ? ` Added by ${member.name}.` : ''}</p></div>
+              <b>{approved ? 'ADDED' : 'NOT INCLUDED'}</b>
             </article>
           {/each}
         </div>

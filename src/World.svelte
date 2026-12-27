@@ -1,11 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { worldHeight, worldWidth, type Encounter } from './game';
+  import HouseCrowd from './HouseCrowd.svelte';
   import Npc from './Npc.svelte';
   import Player from './Player.svelte';
   import { clampGridPosition, snapToGrid } from './grid';
   import { houseFloors, houseRostrum, houseTileSize, houseWallRuns, isHouseTileWalkable } from './house-map';
-  import { defaultHouseLayout, housePropLabels, housePropTypes, isHouseLayout, type HouseLayout, type HouseProp, type HousePropType } from './house-layout';
+  import { defaultHouseLayout, housePropLabels, housePropLayer, housePropTypes, isHouseLayout, solidPropTiles, type HouseLayout, type HouseProp, type HousePropType } from './house-layout';
 
   const tileSize = houseTileSize;
   // Movement limits, in whole tiles, so the character always stands on the grid.
@@ -72,12 +73,12 @@
     'wren-castellano': { x: 4512, y: 912 }, 'alma-judd': { x: 3552, y: 720 },
     'dez-okonkwo': { x: 5472, y: 720 }, 'fritz-callahan': { x: 3072, y: 912 },
     'sarah-sterling': { x: 5952, y: 912 }, 'selena-marsh': { x: 8496, y: 528 },
-    'priya-anand': { x: 720, y: 528 }, 'hank-delgado': { x: 1488, y: 1056 },
+    'priya-anand': { x: 720, y: 528 }, 'hank-delgado': { x: 2592, y: 1104 },
     'naomi-cho': { x: 7632, y: 1056 }, 'otis-reinholt': { x: 4032, y: 1104 },
-    'robin-yates': { x: 8496, y: 624 }, 'marv-tillson': { x: 6432, y: 1104 },
+    'robin-yates': { x: 816, y: 624 }, 'marv-tillson': { x: 6432, y: 1104 },
     'gus-whitfield': { x: 1488, y: 816 }, 'cyrus-boone': { x: 7728, y: 816 },
-    'marcus-vance': { x: 4992, y: 624 }, 'diane-okafor': { x: 816, y: 624 },
-    'ines-falkenrath': { x: 2592, y: 1104 }, 'earl-pruitt': { x: 6912, y: 912 },
+    'marcus-vance': { x: 4992, y: 624 }, 'diane-okafor': { x: 8496, y: 624 },
+    'ines-falkenrath': { x: 1488, y: 1056 }, 'earl-pruitt': { x: 6912, y: 912 },
     'tom-bracewell': { x: 5952, y: 624 }, 'ada-boykin': { x: 1536, y: 1248 },
     'silas-kroft': { x: 7584, y: 1248 }, 'clem-osgood': { x: 6720, y: 1104 }
   };
@@ -95,27 +96,21 @@
       .sort((left, right) => left.distance - right.distance)[0]?.encounter
   );
   const mapZones = [
-    { id: 'west-caucus', x: 1152, y: 528, label: 'ENTER WEST CAUCUS' },
-    { id: 'east-caucus', x: 7968, y: 528, label: 'ENTER EAST CAUCUS' },
-    { id: 'west-cloakroom', x: 1824, y: 528, label: 'ENTER WEST CLOAKROOM' },
-    { id: 'east-cloakroom', x: 7296, y: 528, label: 'ENTER EAST CLOAKROOM' },
+    { id: 'west-caucus', x: 1152, y: 528, label: 'ENTER DEMOCRATIC CAUCUS' },
+    { id: 'east-caucus', x: 7968, y: 528, label: 'ENTER REPUBLICAN CAUCUS' },
+    { id: 'west-cloakroom', x: 1824, y: 528, label: 'ENTER DEMOCRATIC CLOAKROOM' },
+    { id: 'east-cloakroom', x: 7296, y: 528, label: 'ENTER REPUBLICAN CLOAKROOM' },
     { id: 'committee', x: 4608, y: 1584, label: 'ENTER COMMITTEE MARKUP' },
     { id: 'rotunda', x: 4608, y: 1776, label: 'ROTUNDA HALL' },
     { id: 'dc', x: 4608, y: 1872, label: 'EXIT TO D.C.' },
     { id: 'house-papers', x: 3024, y: 576, label: 'FLOOR PAPERS' },
     { id: 'house-ledger', x: 6240, y: 1056, label: 'VOTE LEDGER' },
     { id: 'house-briefing', x: 5760, y: 576, label: 'BRIEFING TABLE' },
-    { id: 'house-board-west', x: 1488, y: 816, label: 'WEST CLOAKROOM MESSAGE BOARD' },
-    { id: 'house-board-east', x: 7728, y: 816, label: 'EAST CLOAKROOM MESSAGE BOARD' },
+    { id: 'house-board-west', x: 1488, y: 816, label: 'DEMOCRATIC CLOAKROOM BOARD' },
+    { id: 'house-board-east', x: 7728, y: 816, label: 'REPUBLICAN CLOAKROOM BOARD' },
     { id: 'house-board-south', x: 7008, y: 1776, label: 'HALLWAY MESSAGE BOARD' },
     { id: 'ben-venello', x: 4704, y: 480, label: 'MR. BEN VENELLO' }
   ];
-  const backgroundWalkers = Array.from({ length: 34 }, (_, index) => ({
-    // These are whole House-map tiles, not decorative pixel offsets.
-    x: 2352 + (index % 11) * 432,
-    y: [672, 768, 960, 1152][Math.floor(index / 11)],
-    sprite: `${index % 3 === 0 ? 'female-congresswoman' : 'male-congressman'}-${index % 2 ? '1' : '2'}-walk.png`
-  }));
   let gridZones = $derived(mapZones.map((zone) => ({
     ...zone,
     x: snapToGrid(zone.x, tileSize),
@@ -123,8 +118,31 @@
   })));
   let nearbyZone = $derived(gridZones.find((zone) => Math.hypot(zone.x - gridPlayerX, zone.y - gridPlayerY) <= tileSize * 1.5));
 
+  // The three study tables and two study boards are part of the map, not the editable layout.
+  const fixtures = [
+    { column: 61, row: 10, columns: 3, rows: 2 },
+    { column: 118, row: 10, columns: 3, rows: 2 },
+    { column: 128, row: 20, columns: 3, rows: 2 },
+    { column: 29, row: 15, columns: 2, rows: 2 },
+    { column: 159, row: 15, columns: 2, rows: 2 }
+  ];
+  const isFixture = (column: number, row: number) =>
+    fixtures.some((item) => column >= item.column && column < item.column + item.columns && row >= item.row && row < item.row + item.rows);
+  let furniture = $derived(solidPropTiles(houseLayout, tileSize));
+
   function isWalkable(x: number, y: number) {
-    return isHouseTileWalkable(Math.round(x / tileSize), Math.round(y / tileSize));
+    const column = Math.round(x / tileSize);
+    const row = Math.round(y / tileSize);
+    return isHouseTileWalkable(column, row) && !isFixture(column, row) && !furniture.has(`${column},${row}`);
+  }
+
+  // Tiles the background crowd leaves clear so named people, doors, and boards stay easy to see.
+  let reservedTiles = $derived(new Set([...gridEncounters, ...gridZones].map(({ x, y }) => `${x / tileSize},${y / tileSize}`)));
+
+  function isOpenForCrowd(column: number, row: number) {
+    return isWalkable(column * tileSize, row * tileSize)
+      && !reservedTiles.has(`${column},${row}`)
+      && !(column === gridPlayerX / tileSize && row === gridPlayerY / tileSize);
   }
 
   function move() {
@@ -316,7 +334,8 @@
 
   $effect(() => {
     // A saved position from an older map can land inside a wall; return it to the chamber.
-    if (!isWalkable(gridPlayerX, gridPlayerY)) onmove(4560, 1056);
+    // Furniture is not checked, so placing a prop in Map Builder does not move the character.
+    if (!isHouseTileWalkable(gridPlayerX / tileSize, gridPlayerY / tileSize)) onmove(4560, 1056);
     else if (playerX !== gridPlayerX || playerY !== gridPlayerY) onmove(gridPlayerX, gridPlayerY);
   });
 
@@ -342,17 +361,17 @@
     <div class="world grid-world house-spec-world" style={`width:${worldWidth}px;height:${worldHeight}px;--tile-size:${tileSize}px`}>
     <div class="house-spec-title" aria-hidden="true"><span>U.S. CAPITOL</span><b>HOUSE OF REPRESENTATIVES</b></div>
     {#each houseFloors as floor}<div class={`house-sheet-floor floor-${floor.id}`} style={`left:${floor.column * tileSize}px;top:${floor.row * tileSize}px;width:${floor.columns * tileSize}px;height:${floor.rows * tileSize}px`} aria-hidden="true"></div>{/each}
-    <div class="house-spec-room west-caucus-spec"><b>WEST CAUCUS</b></div><div class="house-spec-room east-caucus-spec"><b>EAST CAUCUS</b></div>
-    <div class="house-spec-room west-cloakroom-spec"><b>WEST CLOAKROOM</b></div><div class="house-spec-room east-cloakroom-spec"><b>EAST CLOAKROOM</b></div>
-    <div class="house-spec-door door-west-caucus">WEST CAUCUS</div><div class="house-spec-door door-east-caucus">EAST CAUCUS</div><div class="house-spec-door door-west-cloak">WEST CLOAKROOM</div><div class="house-spec-door door-east-cloak">EAST CLOAKROOM</div>
+    <div class="house-spec-room west-caucus-spec"><b>DEMOCRATIC CAUCUS</b></div><div class="house-spec-room east-caucus-spec"><b>REPUBLICAN CAUCUS</b></div>
+    <div class="house-spec-room west-cloakroom-spec"><b>DEMOCRATIC CLOAKROOM</b></div><div class="house-spec-room east-cloakroom-spec"><b>REPUBLICAN CLOAKROOM</b></div>
+    <div class="house-spec-door door-west-caucus">DEMOCRATIC CAUCUS</div><div class="house-spec-door door-east-caucus">REPUBLICAN CAUCUS</div><div class="house-spec-door door-west-cloak">DEMOCRATIC CLOAKROOM</div><div class="house-spec-door door-east-cloak">REPUBLICAN CLOAKROOM</div>
     <div class="house-rostrum" style={`left:${houseRostrum.column * tileSize}px;top:${houseRostrum.row * tileSize}px;width:${houseRostrum.columns * tileSize}px;height:${houseRostrum.rows * tileSize}px`} role="img" aria-label="Speaker's rostrum"></div>
     <div class="house-spec-connector"></div><div class="house-spec-committee">COMMITTEE MARKUP</div><div class="house-spec-hallway"><b>ROTUNDA HALLWAY</b><span>EXIT TO D.C. ↓</span></div>
     {#each houseWallRuns as [row, start, end]}<div class="house-wall-run" style={`left:${start * tileSize}px;top:${row * tileSize}px;width:${(end - start + 1) * tileSize}px`} aria-hidden="true"></div>{/each}
-    <div class="house-spec-prop papers-prop">FLOOR PAPERS</div><div class="house-spec-prop ledger-prop">VOTE LEDGER</div><div class="house-spec-prop briefing-prop">BRIEFING TABLE</div>
+    <div class="house-spec-prop papers-prop"><span>FLOOR PAPERS</span></div><div class="house-spec-prop ledger-prop"><span>VOTE LEDGER</span></div><div class="house-spec-prop briefing-prop"><span>BRIEFING TABLE</span></div>
     <div class="message-board house-board-west" aria-hidden="true"><b>STUDY BOARD</b><i></i><i></i></div><div class="message-board house-board-east" aria-hidden="true"><b>STUDY BOARD</b><i></i><i></i></div><div class="message-board house-board-south" aria-hidden="true"><b>FLOOR NOTES</b><i></i><i></i></div>
     <div class="house-ben" aria-hidden="true"><i></i><b>MR. BEN VENELLO</b></div>
-    {#each houseLayout.props as prop}<button class:selected={selectedPropId === prop.id} class={`placed-house-prop prop-${prop.type}`} style={`left:${prop.x}px;top:${prop.y}px;--prop-width:${prop.width * tileSize}px;--prop-height:${prop.height * tileSize}px;--prop-rotation:${prop.rotation}deg;--prop-mirror:${prop.mirrored ? -1 : 1}`} onclick={() => { if (builderUnlocked) selectedPropId = prop.id; }} aria-label={builderUnlocked ? `Select ${housePropLabels[prop.type]}` : housePropLabels[prop.type]}></button>{/each}
-    <div class="house-background-walkers" aria-hidden="true">{#each backgroundWalkers as walker}<i style={`left:${walker.x}px;top:${walker.y}px;--sprite-image:url('/assets/sprites/${walker.sprite}')`}></i>{/each}</div>
+    {#each houseLayout.props as prop}<button class:selected={selectedPropId === prop.id} class={`placed-house-prop prop-${prop.type} layer-${housePropLayer(prop.type)}`} class:in-blue-room={prop.y < 1344 && prop.x < 1776} class:in-red-room={prop.y < 1344 && prop.x >= 7392} tabindex={builderUnlocked ? 0 : -1} aria-hidden={!builderUnlocked} style={`left:${prop.x}px;top:${prop.y}px;--prop-width:${prop.width * tileSize}px;--prop-height:${prop.height * tileSize}px;--prop-rotation:${prop.rotation}deg;--prop-mirror:${prop.mirrored ? -1 : 1}`} onclick={() => { if (builderUnlocked) selectedPropId = prop.id; }} aria-label={builderUnlocked ? `Select ${housePropLabels[prop.type]}` : housePropLabels[prop.type]}></button>{/each}
+    <HouseCrowd isOpen={isOpenForCrowd} {paused} />
     {#each gridEncounters as encounter}
       <Npc {encounter} completed={completed.includes(encounter.id)} locked={locked.includes(encounter.id)} onHold={held.includes(encounter.id)} nearby={!interactionBlocked && nearby?.id === encounter.id} {paused} oninteract={interactWith} />
     {/each}
@@ -381,7 +400,7 @@
 
 <div class="map-accessibility-controls">
   <button onclick={() => { releaseDialogFocus(); onmove(4560, 1056); }}>RESET TO CHAMBER</button>
-  <button disabled={interactionBlocked || (!nearby && !nearbyZone)} onclick={() => { releaseDialogFocus(); interact(); }}>{nearbyZone && !nearby ? `ENTER ${nearbyZone.label}` : 'INTERACT NEAREST'}</button>
+  <button disabled={interactionBlocked || (!nearby && !nearbyZone)} onclick={() => { releaseDialogFocus(); interact(); }}>{nearbyZone && !nearby ? nearbyZone.label : 'INTERACT NEAREST'}</button>
   <button onclick={() => nudge(0, -1)}>UP</button><button onclick={() => nudge(0, 1)}>DOWN</button><button onclick={() => nudge(-1, 0)}>LEFT</button><button onclick={() => nudge(1, 0)}>RIGHT</button>
 </div>
 
