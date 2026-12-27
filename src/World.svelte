@@ -4,7 +4,7 @@
   import Npc from './Npc.svelte';
   import Player from './Player.svelte';
   import { clampGridPosition, snapToGrid } from './grid';
-  import { houseFloors, houseTileSize, houseWallRuns, isHouseTileWalkable } from './house-map';
+  import { houseFloors, houseRostrum, houseTileSize, houseWallRuns, isHouseTileWalkable } from './house-map';
   import { defaultHouseLayout, housePropLabels, housePropTypes, isHouseLayout, type HouseLayout, type HouseProp, type HousePropType } from './house-layout';
 
   const tileSize = houseTileSize;
@@ -13,21 +13,6 @@
   const maxX = 186 * tileSize;
   const minY = 3 * tileSize;
   const maxY = 39 * tileSize;
-  // Desk banks fan out from the Speaker's rostrum, leaving a clear central aisle.
-  const chamberDesks = [
-    ...Array.from({ length: 8 }, (_, index) => ({ column: 13 + index, row: 0 })),
-    ...Array.from({ length: 10 }, (_, index) => ({ column: 11 + index, row: 1 })),
-    ...Array.from({ length: 12 }, (_, index) => ({ column: 9 + index, row: 2 })),
-    ...Array.from({ length: 14 }, (_, index) => ({ column: 7 + index, row: 3 })),
-    ...Array.from({ length: 16 }, (_, index) => ({ column: 5 + index, row: 4 })),
-    ...Array.from({ length: 18 }, (_, index) => ({ column: 3 + index, row: 5 })),
-    ...Array.from({ length: 20 }, (_, index) => ({ column: 1 + index, row: 6 })),
-    ...Array.from({ length: 20 }, (_, index) => ({ column: 1 + index, row: 7 })),
-    ...Array.from({ length: 20 }, (_, index) => ({ column: 1 + index, row: 8 })),
-    ...Array.from({ length: 18 }, (_, index) => ({ column: 3 + index, row: 9 })),
-    ...Array.from({ length: 16 }, (_, index) => ({ column: 5 + index, row: 10 })),
-    ...Array.from({ length: 14 }, (_, index) => ({ column: 7 + index, row: 11 })),
-  ];
 
   let {
     encounters,
@@ -123,12 +108,12 @@
     { id: 'house-board-west', x: 1488, y: 816, label: 'WEST CLOAKROOM MESSAGE BOARD' },
     { id: 'house-board-east', x: 7728, y: 816, label: 'EAST CLOAKROOM MESSAGE BOARD' },
     { id: 'house-board-south', x: 7008, y: 1776, label: 'HALLWAY MESSAGE BOARD' },
-    { id: 'ben-venello', x: 4560, y: 480, label: 'MR. BEN VENELLO' }
+    { id: 'ben-venello', x: 4704, y: 480, label: 'MR. BEN VENELLO' }
   ];
   const backgroundWalkers = Array.from({ length: 34 }, (_, index) => ({
     // These are whole House-map tiles, not decorative pixel offsets.
     x: 2352 + (index % 11) * 432,
-    y: 576 + Math.floor(index / 11) * 192,
+    y: [672, 768, 960, 1152][Math.floor(index / 11)],
     sprite: `${index % 3 === 0 ? 'female-congresswoman' : 'male-congressman'}-${index % 2 ? '1' : '2'}-walk.png`
   }));
   let gridZones = $derived(mapZones.map((zone) => ({
@@ -360,7 +345,7 @@
     <div class="house-spec-room west-caucus-spec"><b>WEST CAUCUS</b></div><div class="house-spec-room east-caucus-spec"><b>EAST CAUCUS</b></div>
     <div class="house-spec-room west-cloakroom-spec"><b>WEST CLOAKROOM</b></div><div class="house-spec-room east-cloakroom-spec"><b>EAST CLOAKROOM</b></div>
     <div class="house-spec-door door-west-caucus">WEST CAUCUS</div><div class="house-spec-door door-east-caucus">EAST CAUCUS</div><div class="house-spec-door door-west-cloak">WEST CLOAKROOM</div><div class="house-spec-door door-east-cloak">EAST CLOAKROOM</div>
-    <div class="house-spec-chamber"><div class="house-spec-gallery">PUBLIC GALLERY</div><div class="house-spec-rostrum">SPEAKER'S ROSTRUM</div>{#if !houseLayout.hideBuiltInDesks}<div class="house-spec-desks">{#each chamberDesks as desk}<i style={`--desk-column:${desk.column};--desk-row:${desk.row}`}></i>{/each}</div>{/if}</div>
+    <div class="house-rostrum" style={`left:${houseRostrum.column * tileSize}px;top:${houseRostrum.row * tileSize}px;width:${houseRostrum.columns * tileSize}px;height:${houseRostrum.rows * tileSize}px`} role="img" aria-label="Speaker's rostrum"></div>
     <div class="house-spec-connector"></div><div class="house-spec-committee">COMMITTEE MARKUP</div><div class="house-spec-hallway"><b>ROTUNDA HALLWAY</b><span>EXIT TO D.C. ↓</span></div>
     {#each houseWallRuns as [row, start, end]}<div class="house-wall-run" style={`left:${start * tileSize}px;top:${row * tileSize}px;width:${(end - start + 1) * tileSize}px`} aria-hidden="true"></div>{/each}
     <div class="house-spec-prop papers-prop">FLOOR PAPERS</div><div class="house-spec-prop ledger-prop">VOTE LEDGER</div><div class="house-spec-prop briefing-prop">BRIEFING TABLE</div>
@@ -386,7 +371,6 @@
     <header><div><p>MAP BUILDER</p><h2>HOUSE LAYOUT</h2></div><button onclick={closeBuilder}>LOCK</button></header>
     <label>PROP<select bind:value={selectedPropType}>{#each housePropTypes as type}<option value={type}>{housePropLabels[type]}</option>{/each}</select></label>
     <button class="builder-primary" onclick={placeProp}>PLACE AT CHARACTER</button>
-    <label class="builder-toggle"><input type="checkbox" checked={houseLayout.hideBuiltInDesks} onchange={(event) => editLayout((layout) => ({ ...layout, hideBuiltInDesks: (event.currentTarget as HTMLInputElement).checked }))} /> HIDE BUILT-IN DESKS</label>
     <p class="builder-location">Character tile: {gridPlayerX / tileSize}, {gridPlayerY / tileSize}</p>
     {#if selectedProp}<section class="builder-selection"><p>SELECTED: {housePropLabels[selectedProp.type]}</p><div class="builder-grid"><button onclick={() => moveSelected(0, -1)}>UP</button><button onclick={() => moveSelected(-1, 0)}>LEFT</button><button onclick={() => moveSelected(1, 0)}>RIGHT</button><button onclick={() => moveSelected(0, 1)}>DOWN</button></div><div class="builder-actions"><button onclick={() => resizeSelected(-1, 0)}>WIDTH -</button><button onclick={() => resizeSelected(1, 0)}>WIDTH +</button><button onclick={() => resizeSelected(0, -1)}>HEIGHT -</button><button onclick={() => resizeSelected(0, 1)}>HEIGHT +</button><button onclick={rotateSelected}>ROTATE</button><button onclick={mirrorSelected}>MIRROR</button><button onclick={duplicateSelected}>DUPLICATE</button><button class="danger" onclick={deleteSelected}>DELETE</button></div><small>{selectedProp.width} x {selectedProp.height} tiles · {selectedProp.rotation} degrees · {selectedProp.mirrored ? 'mirrored' : 'normal'}</small></section>{:else}<p class="builder-location">Place a prop, then click it to move, resize, rotate, duplicate, or delete it.</p>{/if}
     <div class="builder-actions"><button disabled={!undoLayout} onclick={undo}>UNDO</button><button onclick={exportLayout}>EXPORT LAYOUT</button><button onclick={() => importInput?.click()}>IMPORT LAYOUT</button><button class="danger" onclick={() => { if (confirm('Clear all custom House props?')) { editLayout((layout) => ({ ...layout, props: [] })); selectedPropId = null; } }}>CLEAR PROPS</button></div>

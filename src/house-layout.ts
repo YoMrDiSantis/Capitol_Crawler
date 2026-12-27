@@ -1,3 +1,5 @@
+import shippedLayout from './house-default-layout.json';
+
 export type HousePropType =
   | 'desk'
   | 'chair'
@@ -25,6 +27,7 @@ export type HouseProp = {
 
 export type HouseLayout = {
   version: 1;
+  /** Unused since the desks became ordinary props; kept so older exported layouts still load. */
   hideBuiltInDesks: boolean;
   props: HouseProp[];
 };
@@ -47,11 +50,8 @@ export const housePropLabels: Record<HousePropType, string> = {
 
 export const housePropTypes = Object.keys(housePropLabels) as HousePropType[];
 
-export const defaultHouseLayout: HouseLayout = {
-  version: 1,
-  hideBuiltInDesks: false,
-  props: []
-};
+// The furniture every player sees. To change it, export from Map Builder and replace the JSON file.
+export const defaultHouseLayout = shippedLayout as HouseLayout;
 
 export function isHouseLayout(value: unknown): value is HouseLayout {
   if (!value || typeof value !== 'object') return false;

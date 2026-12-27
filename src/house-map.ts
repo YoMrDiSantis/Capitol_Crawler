@@ -26,6 +26,9 @@ export const houseFloors: HouseFloor[] = [
   { id: 'dc-exit', column: 95, row: 39, columns: 2, rows: 1 }
 ];
 
+// The Speaker's rostrum: solid, centered on the chamber, against its north wall.
+export const houseRostrum: HouseFloor = { id: 'rostrum', column: 84, row: 3, columns: 23, rows: 7 };
+
 // Wall runs: [row, first column, last column].
 export const houseWallRuns: [row: number, start: number, end: number][] = [
   [0, 3, 191],
@@ -70,8 +73,12 @@ export const houseWallRuns: [row: number, start: number, end: number][] = [
   [39, 3, 94], [39, 97, 191]
 ];
 
+function isInside(area: HouseFloor, column: number, row: number) {
+  return column >= area.column && column < area.column + area.columns && row >= area.row && row < area.row + area.rows;
+}
+
 export function isHouseTileWalkable(column: number, row: number) {
-  const onFloor = houseFloors.some((floor) => column >= floor.column && column < floor.column + floor.columns
-    && row >= floor.row && row < floor.row + floor.rows);
-  return onFloor && !houseWallRuns.some(([wallRow, start, end]) => wallRow === row && column >= start && column <= end);
+  return houseFloors.some((floor) => isInside(floor, column, row))
+    && !isInside(houseRostrum, column, row)
+    && !houseWallRuns.some(([wallRow, start, end]) => wallRow === row && column >= start && column <= end);
 }

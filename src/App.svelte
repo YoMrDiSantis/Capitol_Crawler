@@ -219,7 +219,8 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
      try { lastCompletion = JSON.parse(localStorage.getItem(CERTIFICATE_KEY) ?? 'null') as CompletionRecord | null; } catch { lastCompletion = null; }
      try {
        const savedLayout = JSON.parse(localStorage.getItem(HOUSE_LAYOUT_KEY) ?? 'null');
-       if (isHouseLayout(savedLayout)) houseLayout = savedLayout;
+       // An empty saved layout predates the built-in furniture, so it should not hide it.
+       if (isHouseLayout(savedLayout) && savedLayout.props.length) houseLayout = savedLayout;
      } catch { houseLayout = defaultHouseLayout; }
    });
 
