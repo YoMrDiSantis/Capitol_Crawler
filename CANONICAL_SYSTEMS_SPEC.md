@@ -12,6 +12,8 @@ For NPC content, use this order of authority:
 
 ## 1. Encounter Difficulty and Rapport
 
+> **The Rapport parts of this section were retired December 28, 2026.** They are kept for history. The base formats in 1.1 and the answer checking in 1.3 still apply, except for the Friendly and Hostile tiers.
+
 ### 1.1 Base encounter format
 
 Each vote-holding NPC has a fixed `polarization` value from 0 through 100. The player bill value is 50. The base difficulty delta is:
@@ -30,7 +32,9 @@ The player also has a chosen party alignment. An NPC is `same-side` when its coo
 
 The old overlapping boundary at `D = 5` and the old gap at `D = 16-39` are removed.
 
-### 1.2 Rapport modifies assistance, never the base format
+### 1.2 Rapport modifies assistance, never the base format (Retired)
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 Rapport does not change an NPC from one base format to another. Polarization selects the format; rapport only changes the help and validation inside that format.
 
@@ -66,7 +70,9 @@ Every open-ended encounter requires **one answer only**, including questions who
 
 The official source question and its full accepted-answer set remain in the question data and Notebook. The live encounter accepts any one valid item from that set, then moves on after a correct response. The game never requires repeated submissions to satisfy a multi-part open-ended prompt. This keeps timed keyboard encounters clear, fair, and practical for student devices.
 
-### 1.4 Canonical trait pool
+### 1.4 Canonical trait pool (Retired)
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 The game uses exactly three trait pairs. At the start of a new playthrough, every named vote-holding leader is randomly assigned one trait pair and then one active side of that pair for the entire playthrough. This makes each leader's preferred communication approach replayable while preserving their fixed identity, personality, polarization, vote range, and map placement.
 
@@ -81,7 +87,9 @@ The game uses exactly three trait pairs. At the start of a new playthrough, ever
 
 Traits describe a preferred communication approach, not an NPC's political ideology, moral worth, or a correct political position. Both sides of every pair are valid ways to reason about a public-policy problem. Core character writing stays fixed: a media-savvy NPC remains media-savvy, a gruff committee veteran remains gruff, and a demanding chair remains demanding regardless of that run's trait assignment.
 
-### 1.5 Rapport dialogue template
+### 1.5 Rapport dialogue template (Retired)
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 Every standard vote-holding leader has one Rapport Phase before the civics encounter. It presents two or three player responses that all address the same policy prompt. Each response is tagged with one communication approach appropriate to that NPC's randomly assigned trait pair.
 
@@ -110,7 +118,9 @@ NPC prompt: “Why should my district support this school-internet bill?”
 
 The same structure is used for the other two trait pairs. Writers should use the current bill's concrete subject matter so dialogue teaches communication and civic collaboration rather than abstract personality guessing.
 
-### 1.6 Scouting and trait tells
+### 1.6 Scouting and trait tells (Retired)
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 Moderate and near-flank leaders offer one subtle, readable tell in their initial dialogue. A tell points toward their active trait without naming it directly. For example, a detail-oriented leader may mention line items, while a big-picture leader may describe the future they want for students. The tell is selected from the leader's assigned trait pair for that playthrough and phrased in that leader's established voice.
 
@@ -118,7 +128,9 @@ Extreme leaders provide no reliable in-conversation tell. The player may learn t
 
 Scouting is optional. Players who do not scout can still succeed through observation, multiple attempts, and normal civics knowledge.
 
-### 1.7 Voting Record
+### 1.7 Voting Record (Retired)
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 Each non-neutral Rapport response logs one permanent `stanceTag` for the current playthrough. A stance tag records the communication approach used, such as `pragmatic`, `idealistic`, `compromiser`, `firm`, `detailOriented`, or `bigPicture`. Civics answers never create stance tags.
 
@@ -146,7 +158,7 @@ Notebook entries can be unlocked by live encounters, side quests, the Rotunda Sh
 
 ### 2.2 Live-question pool
 
-Each normal playthrough selects 64 unique questions for live House, Committee, and Senate encounters. A question is removed from that live pool after it is presented, whether the player answers correctly or not. Normal encounters do not repeat questions.
+House and Senate questions are drawn at random from their own banks (Section 2.3). A question is removed from its bank after it is presented, whether the player answers correctly or not. It is not asked again until that bank runs out. Then the bank refills. The old 64-question cap is retired.
 
 ### 2.2.1 Leader attempt and retry rule
 
@@ -179,14 +191,11 @@ The old multi-part repeat/elimination rule is removed from normal play because n
 
 | Stage | Eligible question range |
 | --- | --- |
-| House start | 1-16 |
-| House after four successful live encounters | 1-72 |
-| Committee Dungeon | Same currently active House pool |
-| Senate start | 73-118 |
-| Senate after the 50-vote Filibuster trigger | 73-128 |
-| Oval Office | Global 1-128 pool, subject to the President encounter rules |
+| House, including Committee | 1-87 (68% of the bank) |
+| Senate, including Holds, Filibuster, and Overtime | 88-128 (32% of the bank) |
+| Oval Office | All 128. May repeat questions already asked in Congress. |
 
-The House map is open after the opening tutorial. The player may approach any currently reachable House NPC in any order; Wren Castellano is the first suggested encounter, not a required first interaction. A successful encounter means the player earns that NPC's approval or vote through a correct live civics answer. Once the player has four successful House encounters, questions 17-72 unlock for all later House and Committee draws. The 64-question cap applies to normal live encounters before the Oval Office. The Oval Office may draw from the global pool as its own final assessment. The Veto Override first draws only from questions the player missed or never encountered in the original 64-question pool; if none are available, it draws from unused questions in the other half of the 128-question bank.
+The House map is open after the opening tutorial. The player may approach any currently reachable House NPC in any order; Wren Castellano is the first suggested encounter, not a required first interaction. A successful encounter means the player earns that NPC's approval or vote through a correct live civics answer. No NPC has an assigned question. The Veto Override uses the same House and Senate banks.
 
 ### 2.4 Notebook completion
 
@@ -281,6 +290,8 @@ The game treats the player as ambitious but sincere. Their goal is not personal 
 
 **Opening sequence**
 
+> **Changed December 28, 2026.** Ben now tells the player to decide what to make into law. When he leaves, the player is swept to the Bill Scroll, reads a newspaper clipping set in their own state or territory, and picks Yes to take up the bill. No is shown but does not work yet; it is held for future bills.
+
 1. Mr. Venello meets the player outside the House chamber and welcomes them by their chosen name.
 2. He explains that the player has one chance to make a strong first impression for the constituents who elected them.
 3. He leads the player to the bill desk and presents the Connected Classrooms Act's broad three-goal starting draft.
@@ -304,15 +315,17 @@ The game treats the player as ambitious but sincere. Their goal is not personal 
 | Role | Mid-tier House bloc leader and the first tutorial encounter. |
 | Personality | Welcoming, encouraging, practical, and direct. She treats the player as a colleague, not a child. |
 | Base encounter format | 3-option multiple choice. Her provisional polarization is 48, so `D = 2`. |
-| Rapport phase | A short tutorial Rapport conversation. Wren is always a Compromiser rather than randomized, so the first interaction gives a stable, gentle example of how Rapport works. |
-| Question selection | Randomly select one unasked question from the current House starter pool, questions 1-16. Do not permanently tie Wren to one question. |
+| Rapport phase (Retired) | A short tutorial Rapport conversation. Wren is always a Compromiser rather than randomized, so the first interaction gives a stable, gentle example of how Rapport works. |
+| Question selection | Randomly select one unasked question from the House bank, questions 1-87. Do not permanently tie Wren to one question. |
 | Answer presentation | Show the official question wording and three clearly distinct choices, with one correct answer selected from the official USCIS accepted-answer set. |
-| First-run protection | If the player answers incorrectly, offer the normal second attempt using a different unasked question from questions 1-16. The encounter remains a supportive tutorial and does not create an early hard lock. |
+| First-run protection | If the player answers incorrectly, offer the normal second attempt using a different unasked question from the House bank, questions 1-87. The encounter remains a supportive tutorial and does not create an early hard lock. |
 | Vote reward | Use Wren's finalized mid-tier bloc value once the House roster is consolidated. Her tutorial status does not change that vote value. |
 
-Mr. Venello introduces Wren as someone who remembers what it feels like to be new on the House floor, but the player is free to approach any reachable House NPC instead. The standard House starter pool remains active until four successful House encounters, at which point questions 17-72 unlock under Section 2.3.
+Mr. Venello introduces Wren as someone who remembers what it feels like to be new on the House floor, but the player is free to approach any reachable House NPC instead.
 
 **Wren's Rapport tutorial**
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 Wren says: “The Connected Classrooms Act has a good goal, but good goals do not pass bills by themselves. What will you tell the members who are not sure yet?”
 
@@ -335,7 +348,6 @@ The game uses one main save slot per browser profile and game website origin, st
 | Manual save | The player uses the Save Station in the Rotunda. |
 | Automatic save | Character creation completes. |
 | Automatic save | A House or Senate leader is approved or locks. |
-| Automatic save | The House question pool expands after four successful encounters. |
 | Automatic save | The Committee Dungeon ends. |
 | Automatic save | The Filibuster Gauntlet resolves. |
 | Automatic save | The Oval Office encounter or Veto Override resolves. |
@@ -349,7 +361,7 @@ The save must retain enough state to reproduce the same playthrough after reload
 - Save schema version and creation/update timestamps.
 - Player name, gender presentation, skin tone, state/territory, and optional city.
 - Random seed and all generated results, including House vote values, leader trait pairs, active traits, and question ordering.
-- NPC Rapport scores, attempts used, approval/lock state, and Veto Override reopening state.
+- NPC Rapport scores (Retired), attempts used, approval/lock state, and Veto Override reopening state.
 - Voting Record stance tags.
 - House and Senate vote counters, Committee result, Gridlock state, and all story/progression flags.
 - Encountered, correctly answered, missed, and currently eligible question IDs.
@@ -369,24 +381,26 @@ The Capitol Rotunda is the central hub between the House and Senate. It contains
 
 ### 6.1 Earning INF
 
-Players earn Influence Points (INF) only for correct live civics answers. The reward uses the encounter's fixed base format, not the player's Rapport tier:
+Players earn Influence Points (INF) for correct live civics answers and for Notebook entries found while exploring:
 
 | Base encounter format | INF for a correct answer |
 | --- | ---: |
-| 3-option or 4-option multiple choice | 15 INF |
-| Open keyboard response | 25 INF |
-| 12-option confusion grid or mumbled response | 40 INF |
+| 3-option or 4-option multiple choice | 40 INF |
+| Open keyboard response | 50 INF |
+| 12-option grid or mumbled response | 60 INF |
+| Committee, Hold, Filibuster, or Subway question | 40 INF |
+| Notebook entry found while exploring | 5 INF |
 
-Correct answers in the Committee Dungeon, favor chain, Senate Gauntlet, Rogue Nodes, and Oval Office award INF using their displayed encounter format. Side-quest and Notebook unlocks do not award INF. A question earns INF only once per playthrough, even if it returns during a Veto Override.
+Buying a Notebook question from the Shop does not award INF.
 
 ### 6.2 Shop inventory
 
 | Item | Cost | Limit | Effect |
 | --- | ---: | --- | --- |
-| Store-exclusive Notebook entry | 25 INF | 30 total distinct entries | Adds one available store-exclusive Q&A pair to the Notebook. It is study material only and never grants INF, score, or a correct-answer credit. |
-| Cafeteria Coffee | 30 INF | 3 carried at once | During a live timed Senate or Oval Office question, the player may consume it to pause the current question timer for 15 seconds. It has no effect in untimed encounters. |
-| Talking Points Memo | 40 INF | 3 carried at once | During a live multiple-choice question, the player may consume it to remove one incorrect choice. It cannot reduce a 3-option question below two displayed choices or a 12-option grid below 11 choices. |
-| Hearing Aid | 60 INF | 3 carried at once | During a live mumbled open-response question, the player may consume it to reveal one obscured nonessential phrase. It never reveals the answer itself. |
+| Notebook question | 20 INF | One at a time | Adds a Q&A pair to the Notebook and shows its answer right away. Every fifth one bought also gives a free Talking Points Memo. The 30 store-exclusive entries sell first, then any entry the player is still missing. |
+| Cafeteria Coffee | 20 INF | 3 carried at once | Pauses the current question timer for 30 seconds. It has no effect in untimed encounters. |
+| Talking Points Memo | 40 INF | 3 carried at once | Turns a typed question into four choices, or removes wrong choices from a multiple-choice question. |
+| Hearing Aid | 30 INF | 3 carried at once | Clears up a mumbled question. It never reveals the answer itself. |
 | Super PAC Injection | 250 INF | 1 per playthrough | During Senate Overtime only, consume it to clear five Rogue Senator Nodes. It has no effect if Path B has already cleared Gridlock. |
 
 The Shop must explain the item effect and eligible encounter type before purchase. Consumables are never activated automatically. A player may keep an item through the Committee Dungeon's readiness check because that check verifies inventory without consuming the item.
@@ -394,7 +408,7 @@ The Shop must explain the item effect and eligible encounter type before purchas
 ### 6.3 Shop interface and safeguards
 
 - Display the player's current INF, item cost, inventory count, and any item limit before confirmation.
-- Store-exclusive Notebook entries are purchased one at a time from the unowned pool. Once all 30 are owned, the entry option is unavailable.
+- Store-exclusive Notebook entries are purchased one at a time from the unowned pool. Once all 30 are owned, the Shop sells any other entry the player is missing.
 - During a live question, show only the consumable tools eligible for that question in a clear “Use an item” control. Consuming an item applies its stated effect immediately, deducts it from inventory, and then returns the player to the active question.
 - Items that cannot affect any remaining encounter may still be shown but must be labeled “No remaining use this run” before purchase. The Super PAC Injection is unavailable until Senate Overtime begins.
 - Shop purchases save immediately after confirmation.
@@ -402,7 +416,7 @@ The Shop must explain the item effect and eligible encounter type before purchas
 
 ### 6.4 Economy target
 
-A thorough player who answers most of their normal live questions correctly should earn approximately 1,400-1,800 INF in a playthrough. All 30 store-exclusive Notebook entries cost 750 INF, leaving enough for useful preparation items. The economy should reward practice and thoughtful spending without making any item necessary for core completion.
+One correct answer should always pay for at least two Notebook questions, and three or four entries found while exploring should be worth about one. The economy should reward practice and reward spending. No item is needed to finish the campaign.
 
 ## 7. Legislative Progression
 
@@ -455,7 +469,7 @@ The amendment names and details are fictional. They must not imply that a real f
 
 #### 4.0.4 Narrative and gameplay use
 
-- Rapport dialogue uses the Connected Classrooms Act's real concerns rather than generic political statements.
+- (Retired) Rapport dialogue uses the Connected Classrooms Act's real concerns rather than generic political statements.
 - Committee Dungeon tasks represent the work of approving the fictional bill details above, such as reviewing a maintenance plan, comparing accessibility needs, or locating an impact briefing.
 - Correct committee answers unlock the next approved amendment. Incorrect answers do not add a competing amendment or punish the player with an unpopular policy; they only affect the Dungeon's pass/fail result and associated vote award.
 - The player does not choose a partisan platform. Their choices are communication approaches and priorities for explaining the same broadly supported bill.
@@ -492,7 +506,9 @@ Each playthrough uses the same 22 vote-holding House NPCs:
 
 The loner centrality bands are fixed: Alma Judd, Dez Okonkwo, and Fritz Callahan are near-center; Robin Yates and Marv Tillson are mid-distance; Ada Boykin, Silas Kroft, and Clem Osgood are far-extreme. The 3-major, 11-mid-tier, and 8-loner structure can produce an exact 435-vote ledger while keeping every NPC inside the approved vote range.
 
-#### 7.1.2 House trait randomization
+#### 7.1.2 House trait randomization (Retired)
+
+> **Retired December 28, 2026.** Kept for history. Do not build from this section. See the change note at the top.
 
 All House vote-holding leaders receive a randomly assigned trait pair and active trait when a playthrough begins. The only exception is Rep. Wren Castellano's first tutorial interaction: she is always a Compromiser for that tutorial. After the tutorial encounter is resolved, later Wren appearances use the normal assigned trait for that playthrough if the design adds any.
 
@@ -604,7 +620,7 @@ Near-Flank leaders cannot begin their normal Rapport and civics encounter until 
 | Eleanor Vance | Retrieve the fictional Economic Impact Briefing from the basement archive maze. The briefing is a single required fetch objective and adds a Notebook note about evaluating a bill's practical effects. |
 | Corinne Vasquez | Complete one additional live civics question framed as helping her persuade a colleague. The question comes from the active Senate pool and follows normal answer and INF rules. One miss still uses the normal immediate second attempt rule. |
 | Del Ashworth | Have 64 Notebook entries when first speaking with him, or collect five new Notebook entries after that first conversation. Store, side-quest, Ghost, and live-encounter entries all count. |
-| Luciana Abbonizio | Retrieve her missing briefcase/notes, or spend 100 INF on a Scheduling Favor at the Rotunda Shop. The spending option is a permanent service purchase, not an inventory item. |
+| Luciana Abbonizio | Her office stays locked until the player meets her on the Senate floor. Then retrieve her missing briefcase/notes, or spend 100 INF on a Scheduling Favor at the Rotunda Shop. The spending option is a permanent service purchase, not an inventory item. |
 
 Holds never lock a leader permanently and are not failures. Once resolved, the leader displays the normal available `!` status and can be approached using the standard two-attempt rule.
 
@@ -656,6 +672,8 @@ President DiSantis is not an answer for USCIS question 38, “What is the name o
 
 #### 7.3.1 White House approach and preparation rooms
 
+**Current build:** the Oval Office is a walkable room. The arrival video plays once, then the player may walk, talk to President DiSantis and Sutton, and open the Campaign Ledger (score lines, progress steps, and score lock once the bill is law). The final encounter begins only when the player tells the President they are ready.
+
 After the playful Capitol-to-White-House transport card, the player arrives in a short White House hallway rather than directly inside the Oval Office. The hallway and adjacent preparation rooms are freely explorable before the player enters the Oval Office. The final President encounter does not begin until the player walks through the clearly marked Oval Office door.
 
 Once the bill has passed both chambers, the White House becomes a permanent enterable location on the DC Map. If the player leaves the White House before beginning the Oval Office encounter, they return to the DC Map and may re-enter the White House at any time. Their preparation-room progress, inventory, Notebook, bill amendments, and generated President alignment remain unchanged. The game never rerolls the final encounter when the player leaves and returns.
@@ -677,9 +695,9 @@ The Rotunda Shop Pop-Up is the final opportunity to buy the three live-question 
 
 | Item | Cost | Live-question use |
 | --- | ---: | --- |
-| Cafeteria Coffee | 30 INF | Pauses the current timed question for 15 seconds. |
-| Talking Points Memo | 40 INF | Removes one incorrect answer from a multiple-choice question. |
-| Hearing Aid | 60 INF | Reveals one obscured nonessential phrase in a mumbled open-response question. |
+| Cafeteria Coffee | 20 INF | Pauses the current question timer for 30 seconds. |
+| Talking Points Memo | 40 INF | Turns a typed question into four choices, or removes wrong choices from a multiple-choice question. |
+| Hearing Aid | 30 INF | Clears up a mumbled question. |
 
 The player can leave the White House, return to the DC Map, and re-enter these rooms as long as they have not entered the Oval Office. Entering the Oval Office begins the portrait-box scene with President DiSantis and Sutton DiSantis, resolves the hidden alignment result, and starts the final encounter. The Notebook closes once the live questions begin; eligible inventory items remain available through the in-question item control.
 
@@ -713,7 +731,9 @@ The DC Map remains optional for core completion. It must not be required to clea
 | Night alternates | Let four non-major House NPCs be approached in a more relaxed setting with a small Rapport bonus. The normal daytime Capitol encounter always remains available. |
 | Ghost encounters | Provide the two Ghost-exclusive Notebook entries through the Washington and Lincoln sequences. |
 
-### 8.3 Night alternates
+### 8.3 Night alternates (Rapport bonus Retired)
+
+> **Rapport bonus retired December 28, 2026.** The +10 bonuses below are kept for history only.
 
 | NPC | DC location | Benefit |
 | --- | --- | --- |
@@ -810,7 +830,8 @@ The final score target is 10,000 points.
 | Oval Office Accuracy | 800 | Up to 100 points for each of up to eight unanswered Ally President questions when the player reaches the success threshold early. The category is 0 on the Opposition and Notebook-completion routes. |
 | Full Notebook Completion | 2,000 | All 128 Notebook entries are unlocked before score lock. |
 | Day/Night Speed Bonus | 2,000 | Based on the campaign completion time when the bill becomes law. Post-victory exploration cannot improve or reduce this locked time value. |
-| INF Efficiency Bonus | 3,200 | Three points per INF remaining when the score locks, capped at 3,200. |
+| INF Earned Bonus | 3,200 | One point per INF earned during the campaign, capped at 3,200. INF spent still counts, so spending never lowers a score. |
+| Easy Mode | -300 | Taken off the total of an Easy Mode win. |
 | Perfect total | At least 10,000 | The original 10,000-point benchmark remains the core achievement target; direct answer and Notebook-entry points provide additional competition differentiation. |
 
 The final results screen displays every category, the total, completed bill amendments, Notebook count, and whether the run was locked immediately or after post-victory exploration. Once locked, a score cannot be changed by returning to the game.
@@ -819,10 +840,10 @@ The final results screen displays every category, the total, completed bill amen
 
 | Failure | Result |
 | --- | --- |
-| House | The player exhausts reachable House support and the Backbench Reserve Pool but remains below 218 votes. |
+| House or Senate | The bill can no longer reach the votes it needs because too many members have stopped taking meetings. |
 | Veto Override | The player cannot reach the required override thresholds after the final available reopening attempts. |
 
-Both failure states show a supportive restart screen explaining that the bill did not advance in this run. The player may begin a new playthrough after confirmation; no failure screen implies that civic learning itself was failed.
+Each failure state shows a supportive screen explaining that the bill did not advance in this run. It offers Easy Mode or a regular retry (see the change note at the top). No failure screen implies that civic learning itself was failed.
 
 ### 7.3.2 President Anthony J. DiSantis character brief
 

@@ -30,8 +30,8 @@ export type Plan = {
 };
 /** Something a player can use from any touching tile. */
 export type Point = { id: string; label: string; target: Cell | Prop; run: () => void; sign?: { x: number; y: number }; locked?: boolean; lockedNote?: string; lockedPrompt?: string };
-/** A named person. They stand still and take up one tile. */
-export type Person = { id: string; name: string; cell: Cell; sprite: string; run: () => void; prompt?: string; mark?: string; facing?: number; walking?: boolean; disabled?: boolean };
+/** A named person who takes up one tile. With a `route` they wander it, and stop to face a player who comes close. */
+export type Person = { id: string; name: string; cell: Cell; sprite: string; run: () => void; prompt?: string; mark?: string; facing?: number; walking?: boolean; disabled?: boolean; route?: Cell[] };
 
 /** The room outline in px. With `rise`, the outline also covers the wall standing behind the room. */
 export function roomOutline(room: Room, rise = 0): string {

@@ -1,4 +1,6 @@
 import { civicsAnswerVariants, historicalPersonVariants, type CivicsQuestion } from './civics-questions';
+import { matchesAnswerVariant } from './answer-variants';
+import { wrongAnswers } from './wrong-answers';
 import { isSupportedDynamicQuestion, jurisdictionByCode } from './jurisdictions';
 import { governorsByStateName, nationalOfficeholders, senatorsByState } from './officeholders';
 import { representativesByState } from './representatives';
@@ -49,6 +51,8 @@ function hasEquivalentCivicWording(submission: string, accepted: string) {
 }
 
 function isMeaningfulShortForm(submission: string, accepted: string) {
+  // Part of a number is a different number: “five hundred” is not a short way to say 435.
+  if (/^[a-z -]+ \(\d+\)/i.test(accepted)) return false;
   const acceptedWords = normalizeCivicsAnswer(accepted).split(' ').filter((word) => !fillerWords.has(word));
   const submittedWords = normalizeCivicsAnswer(submission).split(' ').filter((word) => !fillerWords.has(word));
 
@@ -121,7 +125,7 @@ function acceptedVariants(acceptedAnswer: string) {
 
   // Some official answers use a numeral inside parentheses after a short explanation,
   // for example “(Because there were) 13 original colonies.”
-  for (const match of acceptedAnswer.matchAll(/\b(\d+)\b/g)) variants.add(match[1]);
+  for (const match of acceptedAnswer.matchAll(/\b(\d+)(?:st|nd|rd|th)?\b/g)) variants.add(match[1]);
 
   // Common, unambiguous classroom abbreviations for official titles and institutions.
   if (normalized === 'the president of the united states' || normalized === 'president of the united states') variants.add('president');
@@ -169,6 +173,15 @@ export function isCorrectCivicsAnswer(
 
   if ((historicalPersonVariants[question.id] ?? []).some((variant) => normalizeCivicsAnswer(variant) === normalizedSubmission)) return true;
   if (knownGivenNames.has(normalizedSubmission)) return false;
+  // A known wrong answer is never a typo of a right one: “Arbor Day” is not “Labor Day.”
+  if (tolerance && wrongAnswers[question.id]?.some((wrong) => normalizeCivicsAnswer(wrong) === normalizedSubmission)) tolerance = 0;
+  if (matchesAnswerVariant(question.id, question.acceptedAnswers, submittedAnswer, tolerance)) return true;
+
+  // “Name two” questions: a list is right when every item in it is right.
+  if (question.multiPart) {
+    const items = submittedAnswer.split(/[,;\n&]|\band\b/i).map((item) => item.trim()).filter(Boolean);
+    if (items.length > 1 && items.every((item) => isCorrectCivicsAnswer(question, item, tolerance))) return true;
+  }
 
   const acceptedAnswers = [...question.acceptedAnswers, ...(civicsAnswerVariants[question.id] ?? [])];
   const requiresExactMatch = /^(who|what is the name|name your)\b/i.test(question.prompt);
@@ -180,7 +193,7 @@ export function isCorrectCivicsAnswer(
 
     if (!requiresExactMatch && isMeaningfulShortForm(normalizedSubmission, acceptedAnswer)) return true;
 
-    const isNumericAnswer = /\d/.test(acceptedAnswer) || Boolean(numberVariant(acceptedAnswer.replace(/\([^)]*\)/g, ' ')));
+    const isNumericAnswer = /\d|\bi{1,3}\b/.test(normalizedSubmission) || /\d/.test(acceptedAnswer) || Boolean(numberVariant(acceptedAnswer.replace(/\([^)]*\)/g, ' ')));
     return !requiresExactMatch && !isNumericAnswer && [...variants].some((variant) => {
       const minimumLength = tolerance <= 1 ? 4 : 6;
       return variant.length >= minimumLength

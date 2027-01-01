@@ -1,66 +1,79 @@
 <script lang="ts">
   type PortraitMood = 'neutral' | 'pleased' | 'thoughtful' | 'concerned' | 'welcoming' | 'encouraging' | 'excited';
-  let { character, name = '', mood = 'neutral', initials, skinTone, presentation }: { character: string; name?: string; mood?: PortraitMood; initials: string; skinTone?: string; presentation?: 'female' | 'male' } = $props();
-  const styles: Record<string, string> = {
-    president: '--skin:#d9a17b;--hair:#2d2524;--suit:#243f62;--tie:#d75c69',
-    sutton: '--skin:#e5b08c;--hair:#5a2d28;--suit:#c46e9e;--tie:#f0d06f',
-    venello: '--skin:#d39a73;--hair:#49312b;--suit:#4a6078;--tie:#d7a54e',
-    player: '--skin:#d8a57c;--hair:#49312b;--suit:#2f5876;--tie:#e8b956',
-    npc: '--skin:#c98767;--hair:#3c2c2b;--suit:#5d7184;--tie:#d4a85c',
-    wren: '--skin:#b97758;--hair:#49312b;--suit:#547a98;--tie:#e8b956', sterling: '--skin:#d69a74;--hair:#8b5a42;--suit:#b34f52;--tie:#f2d180', diane: '--skin:#704634;--hair:#272426;--suit:#405f7d;--tie:#db9c4f', tom: '--skin:#d8a47b;--hair:#bdc2c5;--suit:#6a725f;--tie:#b15047', marcus: '--skin:#633d31;--hair:#20252d;--suit:#426b83;--tie:#d26d61', eleanor: '--skin:#c18462;--hair:#495b6c;--suit:#507b7c;--tie:#e1b15a', regina: '--skin:#9c6049;--hair:#3c2925;--suit:#8d4e58;--tie:#e1b15a', kane: '--skin:#9b6249;--hair:#2d2524;--suit:#6b3b42;--tie:#e0ab56', lucia: '--skin:#d49a78;--hair:#26232d;--suit:#624f83;--tie:#d8d4dd'
-  };
+  let { character, name = '', mood = 'neutral' }: { character: string; name?: string; mood?: PortraitMood; initials?: string } = $props();
   const portraitImages: Record<string, Partial<Record<PortraitMood, string>>> = {
     president: {
-      neutral: '/assets/portraits/president-disantis-neutral.png', pleased: '/assets/portraits/president-disantis-pleased.png', thoughtful: '/assets/portraits/president-disantis-thoughtful.png', concerned: '/assets/portraits/president-disantis-concerned.png'
+      neutral: '/assets/portraits/small/president-disantis-neutral.webp', pleased: '/assets/portraits/small/president-disantis-pleased.webp', thoughtful: '/assets/portraits/small/president-disantis-thoughtful.webp', concerned: '/assets/portraits/small/president-disantis-concerned.webp'
     },
     sutton: {
-      neutral: '/assets/portraits/sutton-disantis-neutral.png', pleased: '/assets/portraits/sutton-disantis-pleased.png', concerned: '/assets/portraits/sutton-disantis-concerned.png', excited: '/assets/portraits/sutton-disantis-excited.png'
+      neutral: '/assets/portraits/small/sutton-disantis-neutral.webp', pleased: '/assets/portraits/small/sutton-disantis-pleased.webp', concerned: '/assets/portraits/small/sutton-disantis-concerned.webp', excited: '/assets/portraits/small/sutton-disantis-excited.webp'
     },
     venello: {
-      welcoming: '/assets/portraits/ben-venello-welcoming.png', encouraging: '/assets/portraits/ben-venello-encouraging.png', thoughtful: '/assets/portraits/ben-venello-thoughtful.png', concerned: '/assets/portraits/ben-venello-concerned.png'
+      welcoming: '/assets/portraits/small/ben-venello-welcoming.webp', encouraging: '/assets/portraits/small/ben-venello-encouraging.webp', thoughtful: '/assets/portraits/small/ben-venello-thoughtful.webp', concerned: '/assets/portraits/small/ben-venello-concerned.webp'
     },
     wren: {
-      neutral: '/assets/portraits/wren-castellano-neutral.png', pleased: '/assets/portraits/wren-castellano-pleased.png', thoughtful: '/assets/portraits/wren-castellano-thoughtful.png', concerned: '/assets/portraits/wren-castellano-concerned.png'
+      neutral: '/assets/portraits/small/wren-castellano-neutral.webp', pleased: '/assets/portraits/small/wren-castellano-pleased.webp', thoughtful: '/assets/portraits/small/wren-castellano-thoughtful.webp', concerned: '/assets/portraits/small/wren-castellano-concerned.webp'
     },
     eleanor: {
-      neutral: '/assets/portraits/eleanor-vance-neutral.png', pleased: '/assets/portraits/eleanor-vance-pleased.png', thoughtful: '/assets/portraits/eleanor-vance-thoughtful.png', concerned: '/assets/portraits/eleanor-vance-concerned.png'
+      neutral: '/assets/portraits/small/eleanor-vance-neutral.webp', pleased: '/assets/portraits/small/eleanor-vance-pleased.webp', thoughtful: '/assets/portraits/small/eleanor-vance-thoughtful.webp', concerned: '/assets/portraits/small/eleanor-vance-concerned.webp'
     },
     sterling: {
-      neutral: '/assets/portraits/sarah-sterling-neutral.png', pleased: '/assets/portraits/sarah-sterling-pleased.png', thoughtful: '/assets/portraits/sarah-sterling-thoughtful.png', concerned: '/assets/portraits/sarah-sterling-concerned.png'
+      neutral: '/assets/portraits/small/sarah-sterling-neutral.webp', pleased: '/assets/portraits/small/sarah-sterling-pleased.webp', thoughtful: '/assets/portraits/small/sarah-sterling-thoughtful.webp', concerned: '/assets/portraits/small/sarah-sterling-concerned.webp'
     },
     diane: {
-      neutral: '/assets/portraits/diane-okafor-neutral.png', pleased: '/assets/portraits/diane-okafor-pleased.png', thoughtful: '/assets/portraits/diane-okafor-thoughtful.png', concerned: '/assets/portraits/diane-okafor-concerned.png'
+      neutral: '/assets/portraits/small/diane-okafor-neutral.webp', pleased: '/assets/portraits/small/diane-okafor-pleased.webp', thoughtful: '/assets/portraits/small/diane-okafor-thoughtful.webp', concerned: '/assets/portraits/small/diane-okafor-concerned.webp'
     },
     tom: {
-      neutral: '/assets/portraits/tom-bracewell-neutral.png', pleased: '/assets/portraits/tom-bracewell-pleased.png', thoughtful: '/assets/portraits/tom-bracewell-thoughtful.png', concerned: '/assets/portraits/tom-bracewell-concerned.png'
+      neutral: '/assets/portraits/small/tom-bracewell-neutral.webp', pleased: '/assets/portraits/small/tom-bracewell-pleased.webp', thoughtful: '/assets/portraits/small/tom-bracewell-thoughtful.webp', concerned: '/assets/portraits/small/tom-bracewell-concerned.webp'
     },
     marcus: {
-      neutral: '/assets/portraits/marcus-vance-neutral.png', pleased: '/assets/portraits/marcus-vance-pleased.png', thoughtful: '/assets/portraits/marcus-vance-thoughtful.png', concerned: '/assets/portraits/marcus-vance-concerned.png'
+      neutral: '/assets/portraits/small/marcus-vance-neutral.webp', pleased: '/assets/portraits/small/marcus-vance-pleased.webp', thoughtful: '/assets/portraits/small/marcus-vance-thoughtful.webp', concerned: '/assets/portraits/small/marcus-vance-concerned.webp'
     },
     regina: {
-      neutral: '/assets/portraits/regina-alvarez-neutral.png', pleased: '/assets/portraits/regina-alvarez-pleased.png', thoughtful: '/assets/portraits/regina-alvarez-thoughtful.png', concerned: '/assets/portraits/regina-alvarez-concerned.png'
+      neutral: '/assets/portraits/small/regina-alvarez-neutral.webp', pleased: '/assets/portraits/small/regina-alvarez-pleased.webp', thoughtful: '/assets/portraits/small/regina-alvarez-thoughtful.webp', concerned: '/assets/portraits/small/regina-alvarez-concerned.webp'
     },
     kane: {
-      neutral: '/assets/portraits/augustus-kane-neutral.png', pleased: '/assets/portraits/augustus-kane-pleased.png', thoughtful: '/assets/portraits/augustus-kane-thoughtful.png', concerned: '/assets/portraits/augustus-kane-concerned.png'
+      neutral: '/assets/portraits/small/augustus-kane-neutral.webp', pleased: '/assets/portraits/small/augustus-kane-pleased.webp', thoughtful: '/assets/portraits/small/augustus-kane-thoughtful.webp', concerned: '/assets/portraits/small/augustus-kane-concerned.webp'
     },
     lucia: {
-      neutral: '/assets/portraits/lucia-marchetti-neutral.png', pleased: '/assets/portraits/lucia-marchetti-pleased.png', thoughtful: '/assets/portraits/lucia-marchetti-thoughtful.png', concerned: '/assets/portraits/lucia-marchetti-concerned.png'
+      neutral: '/assets/portraits/small/lucia-marchetti-neutral.webp', pleased: '/assets/portraits/small/lucia-marchetti-pleased.webp', thoughtful: '/assets/portraits/small/lucia-marchetti-thoughtful.webp', concerned: '/assets/portraits/small/lucia-marchetti-concerned.webp'
     },
+    gus: { neutral: '/assets/portraits/small/gus-whitfield-neutral.webp' },
+    selena: { neutral: '/assets/portraits/small/selena-marsh-neutral.webp' },
+    luciana: {
+      neutral: '/assets/portraits/small/luciana-abbonizio-neutral.webp', pleased: '/assets/portraits/small/luciana-abbonizio-pleased.webp', thoughtful: '/assets/portraits/small/luciana-abbonizio-thoughtful.webp', concerned: '/assets/portraits/small/luciana-abbonizio-concerned.webp'
+    },
+    anand: { neutral: '/assets/portraits/small/priya-anand-neutral.webp' },
+    yates: { neutral: '/assets/portraits/small/robin-yates-neutral.webp' },
+    delgado: { neutral: '/assets/portraits/small/hank-delgado-neutral.webp' },
+    cho: { neutral: '/assets/portraits/small/naomi-cho-neutral.webp' },
+    boone: { neutral: '/assets/portraits/small/cyrus-boone-neutral.webp' },
+    judd: { neutral: '/assets/portraits/small/alma-judd-neutral.webp' },
+    okonkwo: { neutral: '/assets/portraits/small/dez-okonkwo-neutral.webp' },
+    callahan: { neutral: '/assets/portraits/small/fritz-callahan-neutral.webp' },
+    reinholt: { neutral: '/assets/portraits/small/otis-reinholt-neutral.webp' },
+    tillson: { neutral: '/assets/portraits/small/marv-tillson-neutral.webp' },
+    falkenrath: { neutral: '/assets/portraits/small/ines-falkenrath-neutral.webp' },
+    pruitt: { neutral: '/assets/portraits/small/earl-pruitt-neutral.webp' },
+    boykin: { neutral: '/assets/portraits/small/ada-boykin-neutral.webp' },
+    kroft: { neutral: '/assets/portraits/small/silas-kroft-neutral.webp' },
+    osgood: { neutral: '/assets/portraits/small/clem-osgood-neutral.webp' },
+    iverson: { neutral: '/assets/portraits/small/walt-iverson-neutral.webp' },
+    nakamura: { neutral: '/assets/portraits/small/bee-nakamura-neutral.webp' },
+    fitch: { neutral: '/assets/portraits/small/roland-fitch-neutral.webp' },
+    vasquez: { neutral: '/assets/portraits/small/corinne-vasquez-neutral.webp' },
+    ashworth: { neutral: '/assets/portraits/small/del-ashworth-neutral.webp' },
     abner: {
-      neutral: '/assets/portraits/abner-mendoza-neutral.png', pleased: '/assets/portraits/abner-mendoza-pleased.png', thoughtful: '/assets/portraits/abner-mendoza-thoughtful.png', concerned: '/assets/portraits/abner-mendoza-concerned.png'
+      neutral: '/assets/portraits/small/abner-mendoza-neutral.webp', pleased: '/assets/portraits/small/abner-mendoza-pleased.webp', thoughtful: '/assets/portraits/small/abner-mendoza-thoughtful.webp', concerned: '/assets/portraits/small/abner-mendoza-concerned.webp'
     }
   };
-  let named = $derived(character === 'npc' ? (name.toLowerCase().includes('wren') ? 'wren' : name.toLowerCase().includes('sterling') ? 'sterling' : name.toLowerCase().includes('diane') ? 'diane' : name.toLowerCase().includes('anand') ? 'priya' : name.toLowerCase().includes('bracewell') ? 'tom' : name.toLowerCase().includes('marcus') ? 'marcus' : name.toLowerCase().includes('eleanor') ? 'eleanor' : name.toLowerCase().includes('alvarez') ? 'regina' : name.toLowerCase().includes('kane') ? 'kane' : name.toLowerCase().includes('marchetti') ? 'lucia' : 'npc') : character);
-  let portraitStyle = $derived(`${styles[named] ?? styles.npc}${character === 'player' && skinTone ? `;--skin:${skinTone}` : ''}${character === 'player' && presentation ? `;--hair:${presentation === 'male' ? '#2c2022' : '#5a2e38'}` : ''}`);
-  let spritePosition = $derived(character === 'player' ? (presentation === 'male' ? '0 0' : '-48px 0') : named === 'npc' ? '-96px 0' : '0 0');
-  let image = $derived(portraitImages[named]?.[mood] ?? portraitImages[named]?.neutral);
+  // Part of a character's name, then the portrait set it uses.
+  const portraitNames: [string, string][] = [['wren', 'wren'], ['sterling', 'sterling'], ['diane', 'diane'], ['bracewell', 'tom'], ['marcus', 'marcus'], ['eleanor', 'eleanor'], ['alvarez', 'regina'], ['kane', 'kane'], ['marchetti', 'lucia'], ['whitfield', 'gus'], ['selena', 'selena'], ['abbonizio', 'luciana'], ['anand', 'anand'], ['yates', 'yates'], ['delgado', 'delgado'], ['cho', 'cho'], ['boone', 'boone'], ['judd', 'judd'], ['okonkwo', 'okonkwo'], ['callahan', 'callahan'], ['reinholt', 'reinholt'], ['tillson', 'tillson'], ['falkenrath', 'falkenrath'], ['pruitt', 'pruitt'], ['boykin', 'boykin'], ['kroft', 'kroft'], ['osgood', 'osgood'], ['iverson', 'iverson'], ['nakamura', 'nakamura'], ['fitch', 'fitch'], ['vasquez', 'vasquez'], ['ashworth', 'ashworth']];
+  let named = $derived(character === 'npc' ? portraitNames.find(([part]) => name.toLowerCase().includes(part))?.[1] ?? 'npc' : character);
+  // Anyone without a portrait gets the Capitol medallion.
+  let image = $derived(portraitImages[named]?.[mood] ?? portraitImages[named]?.neutral ?? '/assets/rotunda/medallion.webp');
 </script>
 
-<div class:pleased={mood === 'pleased'} class:thoughtful={mood === 'thoughtful'} class:concerned={mood === 'concerned'} class={`pixel-portrait portrait-${named}`} style={`${portraitStyle};--sprite-position:${spritePosition}`}>
-  {#if image}
-    <img src={image} alt={name ? `${name} portrait` : `${character} portrait`} />
-  {:else}
-    <div class="portrait-sprite" aria-hidden="true"></div>
-    <div class="portrait-hair"></div><div class="portrait-face"><i></i><i></i><b></b></div>{#if ['president','venello','kane'].includes(named)}<div class="portrait-beard"></div>{/if}{#if named === 'president'}<div class="portrait-glasses"></div><div class="portrait-pin">◇</div>{/if}{#if named === 'sutton'}<div class="portrait-bow">◆</div>{/if}<div class="portrait-suit"><span></span></div><em>{initials}</em>
-  {/if}
+<div class={`pixel-portrait portrait-${named}`}>
+  <img src={image} alt={`${name || character} portrait`} />
 </div>

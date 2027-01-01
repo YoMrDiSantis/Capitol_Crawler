@@ -8,22 +8,24 @@
   import { westWingDoors, westWingPlan, westWingStaff, westWingStart, westWingWalkers } from './west-wing-map';
 
   type Room = 'press' | 'prep' | 'oval' | 'lincoln' | 'office-a' | 'office-b';
-  let { amendments, overrideReady, lincolnReady, paused = false, playerName, playerPresentation, playerSkinTone, playerParty, onshop, onbill, onnotebook, onreturn, onovaloffice, onlincoln }: {
+  let { amendments, overrideReady, lincolnReady, fromOval = false, paused = false, playerName, playerPresentation, playerSkinTone, playerParty, onshop, onbill, onnotebook, onreturn, onovaloffice, onlincoln }: {
     amendments: string[];
     overrideReady: boolean;
     lincolnReady: boolean;
+    /** Coming back out of the Oval Office puts the player at its door. */
+    fromOval?: boolean;
     paused?: boolean;
     playerName: string; playerPresentation: 'female' | 'male'; playerSkinTone: string; playerParty: 'D' | 'R';
     onshop: () => void; onbill: () => void; onnotebook: () => void; onreturn: () => void; onovaloffice: () => void; onlincoln: () => void;
   } = $props();
 
-  let player = $state<Cell>({ ...westWingStart });
+  let player = $state<Cell>((() => fromOval ? { col: 24, row: 6 } : { ...westWingStart })());
   let roomOpen = $state<Room | null>(null);
   let staffTalk = $state<{ speaker: string; text: string } | null>(null);
   const leave = () => { roomOpen = null; };
 
   const points = $derived<Point[]>([
-    { id: 'oval', label: overrideReady ? 'OVERRIDE CHAMBER' : 'OVAL OFFICE', target: westWingDoors.oval, run: () => roomOpen = 'oval' },
+    { id: 'oval', label: overrideReady ? 'OVERRIDE CHAMBER' : 'OVAL OFFICE', target: westWingDoors.oval, run: () => { if (overrideReady) roomOpen = 'oval'; else onovaloffice(); } },
     { id: 'press', label: 'PRESS ROOM', target: westWingDoors.press, run: () => roomOpen = 'press' },
     { id: 'office-a', label: 'LEGISLATIVE AFFAIRS', target: westWingDoors['office-a'], run: () => roomOpen = 'office-a' },
     { id: 'prep', label: 'PREPARATION ROOM', target: westWingDoors.prep, run: () => roomOpen = 'prep' },
@@ -48,6 +50,6 @@
 {#if roomOpen === 'office-a'}<WestWingRoom room="legislative" {amendments} {onnotebook} {onbill} {onshop} onreturn={leave} />{/if}
 {#if roomOpen === 'office-b'}<WestWingRoom room="operations" {amendments} {onnotebook} {onbill} {onshop} onreturn={leave} />{/if}
 {#if roomOpen === 'prep'}<WestWingRoom room="preparation" {amendments} {onnotebook} {onbill} {onshop} onreturn={leave} />{/if}
-{#if roomOpen === 'oval'}<div class="modal-backdrop"><dialog class="west-wing-room oval-confirm" open><p class="eyebrow">OVAL OFFICE DOOR</p><h2>{overrideReady ? 'READY TO FINALIZE THE OVERRIDE?' : 'READY FOR THE FINAL MEETING?'}</h2><p>You can still return to the hallway to review your materials. Entering begins the final civics encounter.</p><div class="prep-actions"><button class="primary" onclick={onovaloffice}>{overrideReady ? 'ENTER OVERRIDE CHAMBER →' : 'ENTER OVAL OFFICE →'}</button><button onclick={() => roomOpen = null}>NOT YET</button></div></dialog></div>{/if}
+{#if roomOpen === 'oval'}<div class="modal-backdrop"><dialog class="west-wing-room oval-confirm" open><p class="eyebrow">OVAL OFFICE DOOR</p><h2>READY TO FINALIZE THE OVERRIDE?</h2><p>You have two-thirds of both chambers. Go in, and the bill becomes law without the President’s signature.</p><div class="prep-actions"><button class="primary" onclick={onovaloffice}>ENTER OVERRIDE CHAMBER →</button><button onclick={() => roomOpen = null}>NOT YET</button></div></dialog></div>{/if}
 {#if roomOpen === 'lincoln'}<div class="modal-backdrop"><dialog class="west-wing-room" open><p class="eyebrow">A NOTE FROM THE STAFF</p><h2>ONE FINAL STOP</h2><p>The staffer notices your nearly complete Notebook. “Before the Oval Office, you may want to visit the Lincoln Memorial.”</p><div class="prep-actions"><button class="primary" onclick={onlincoln}>VISIT LINCOLN MEMORIAL →</button><button onclick={() => roomOpen = null}>RETURN TO HALLWAY</button></div></dialog></div>{/if}
 {#if staffTalk}<div class="modal-backdrop"><dialog class="office-secretary-dialogue" open aria-label={staffTalk.speaker}><p class="eyebrow">{staffTalk.speaker}</p><p>{staffTalk.text}</p><button class="primary" onclick={() => staffTalk = null}>THANK YOU →</button></dialog></div>{/if}

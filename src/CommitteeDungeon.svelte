@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Speaker from './Speaker.svelte';
   import { isCorrectCivicsAnswer } from './civics-validation';
   import CommitteePicture from './CommitteePicture.svelte';
   import { committeeChangesToPass, committeeMembers, committeeQuestionCount, type CommitteeMember } from './committee-members';
@@ -7,13 +8,13 @@
   import PointScene from './PointScene.svelte';
   import { committeeDialogue } from './story-dialogue';
 
-  let { questions, committeeVotes, hasPowerUp, superPacAvailable, adaPrepared, rapport, onstudy, onusesuperpac, oncomplete }: {
+  let { questions, committeeVotes, hasPowerUp, superPacAvailable, adaPrepared, easy, onstudy, onusesuperpac, oncomplete }: {
     questions: CivicsQuestion[];
     committeeVotes: number;
     hasPowerUp: boolean;
     superPacAvailable: boolean;
     adaPrepared: boolean;
-    rapport: number;
+    easy: boolean;
     onstudy: () => void;
     onusesuperpac: () => void;
     oncomplete: (result: { approvals: number; amendments: string[] }) => void;
@@ -31,9 +32,8 @@
   let question = $derived(questions[(stage === 'feedback' ? asked - 1 : asked) % questions.length]);
   let choiceCount = $derived.by(() => {
     // Rep. Reinholt goes easier on a player who came prepared with a Rotunda tool.
-    if (member.id === 'otis' && hasPowerUp) return 3;
-    if (adaPrepared) return rapport >= 67 ? 3 : 4;
-    return rapport < 34 || asked % 2 ? 12 : 4;
+    if (easy || (member.id === 'otis' && hasPowerUp)) return 3;
+    return !adaPrepared && asked % 2 ? 12 : 4;
   });
 
   function meet(next: CommitteeMember) {
@@ -67,8 +67,10 @@
     {#if stage !== 'room'}
       <div class="modal-backdrop"><dialog class="office-secretary-dialogue hearing" open aria-labelledby="hearing-title">
         {#if stage === 'clerk'}
-          <p class="eyebrow">COMMITTEE CLERK · HIROSHI TANAKA</p><h2 id="hearing-title">WELCOME TO MARKUP</h2>
-          <p>“This is where a bill gets its details. Seven members sit on this committee, and each one wants to change your bill.”</p>
+          <Speaker face="committee-clerk-hiroshi-tanaka-neutral" name="Hiroshi Tanaka">
+            <p class="eyebrow">COMMITTEE CLERK · HIROSHI TANAKA</p><h2 id="hearing-title">WELCOME TO MARKUP</h2>
+            <p>“This is where a bill gets its details. Seven members sit on this committee, and each one wants to change your bill.”</p>
+          </Speaker>
           <p>“You have time for {committeeQuestionCount} of them. Click a member to hear their idea. If you like it, answer their question. A correct answer adds their change to your bill.”</p>
           <p>“Add at least {committeeChangesToPass} changes and the full committee will support you. Choose well.”</p>
           <button class="primary" onclick={() => stage = 'room'}>LOOK AROUND THE ROOM →</button>
@@ -86,8 +88,10 @@
           {:else}<p>{committeeDialogue.rejection}</p><p>One accepted answer is “{question.acceptedAnswers[0]}.”</p>{/if}
           <button class="primary" onclick={() => stage = asked >= committeeQuestionCount ? 'finished' : 'room'}>{asked >= committeeQuestionCount ? 'FINISH THE HEARING' : `BACK TO THE ROOM · ${committeeQuestionCount - asked} LEFT`} →</button>
         {:else}
-          <p class="eyebrow">COMMITTEE CLERK · HIROSHI TANAKA</p><h2 id="hearing-title">{passed ? 'THE COMMITTEE SUPPORTS YOUR BILL' : 'THE BILL MOVES ON, WITH LESS SUPPORT'}</h2>
-          <p>{passed ? committeeDialogue.pass : committeeDialogue.incomplete}</p>
+          <Speaker face={`committee-clerk-hiroshi-tanaka-${passed ? 'pleased' : 'neutral'}`} name="Hiroshi Tanaka">
+            <p class="eyebrow">COMMITTEE CLERK · HIROSHI TANAKA</p><h2 id="hearing-title">{passed ? 'THE COMMITTEE SUPPORTS YOUR BILL' : 'THE BILL MOVES ON, WITH LESS SUPPORT'}</h2>
+            <p>{passed ? committeeDialogue.pass : committeeDialogue.incomplete}</p>
+          </Speaker>
           {#if changes.length}<ul>{#each changes as item (item.id)}<li><b>{item.change}</b> · {item.name}</li>{/each}</ul>{/if}
           <p class="votes">{passed ? `+${committeeVotes} HOUSE VOTES` : '+15 HOUSE VOTES'}</p>
           <div class="actions">{#if !passed && superPacAvailable && changes.length + 2 >= committeeChangesToPass}<button onclick={() => finish(true)}>USE SUPER PAC · +2 APPROVALS</button>{/if}<button class="primary" onclick={() => finish(false)}>RETURN TO THE HOUSE →</button></div>

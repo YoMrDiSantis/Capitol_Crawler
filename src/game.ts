@@ -1,9 +1,10 @@
+import { wrongAnswers } from './wrong-answers';
 import { civicsQuestions, type CivicsQuestion } from './civics-questions';
 import { isCorrectCivicsAnswer } from './civics-validation';
 
 export type Mode = 'multiple' | 'short' | 'matrix' | 'mumbled';
 
-/** Polarization fixes the base encounter format; Rapport never changes it. */
+/** How far a member sits from the center sets how hard their question format is. */
 export function encounterModeFor(polarization: number, playerParty: 'D' | 'R'): Mode {
   const delta = Math.abs(50 - polarization);
   if (delta <= 5) return 'multiple';
@@ -97,6 +98,8 @@ export const senateEncounters: Encounter[] = [
 ];
 
 export const requiredVotes = 218;
+/** Where a new campaign begins: the House floor, three steps from Wren Castellano. */
+export const houseStart = { x: 4560, y: 1056 };
 // House Chamber master grid: 192 columns x 40 rows of 48px tiles.
 export const worldWidth = 9216;
 export const worldHeight = 1920;
@@ -129,186 +132,22 @@ export function applyHouseVoteLedger(ledger: HouseVoteLedger) {
   });
 }
 
-export function houseQuestionIds(successfulHouseEncounters: number) {
-  return successfulHouseEncounters >= 4
-    ? civicsQuestions.filter((question) => question.id <= 72).map((question) => question.id)
-    : civicsQuestions.filter((question) => question.id <= 16).map((question) => question.id);
-}
+/** The first 68% of the 128 civics questions belong to the House. The rest belong to the Senate. */
+export const lastHouseQuestion = 87;
+export const houseQuestionBank = civicsQuestions.filter((question) => question.id <= lastHouseQuestion).map((question) => question.id);
+export const senateQuestionBank = civicsQuestions.filter((question) => question.id > lastHouseQuestion).map((question) => question.id);
 
-export function senateQuestionIds(includeSymbols = false) {
-  return civicsQuestions
-    .filter((question) => question.id >= 73 && question.id <= (includeSymbols ? 128 : 118) && !question.dynamic)
-    .map((question) => question.id);
-}
+// The answer shown when rotation would pick one far longer or vaguer than the choices around it.
+const shownAnswer: Record<number, number> = { 85: 3, 102: 0, 115: 0, 120: 1 };
 
+/** One right answer plus wrong answers written for this question. The order never changes for a question. */
 export function questionChoices(question: CivicsQuestion, count: number) {
   // Rotate through official answers so students can encounter more than one valid
   // phrasing in multiple-choice questions, while still showing one correct choice.
-  const choices = [question.acceptedAnswers[(question.id - 1) % question.acceptedAnswers.length]];
-  const houseDistractors: Record<number, string[]> = {
-    1: ['Parliamentary monarchy', 'Direct democracy', 'Military dictatorship'],
-    2: ['Declaration of Independence', 'Bill of Rights', 'Articles of Confederation'],
-    3: ['Elects every governor', 'Creates all state laws', 'Names every federal judge'],
-    4: ['The President should rule alone', 'Only landowners can vote', 'States may ignore federal laws'],
-    5: ['Executive orders', 'Supreme Court cases', 'State referendums'],
-    6: ['The powers of Congress', 'The President’s duties', 'State boundaries'],
-    7: ['10', '21', '50'],
-    8: ['It created the Constitution', 'It ended the Civil War', 'It established Congress'],
-    9: ['U.S. Constitution', 'Federalist Papers', 'Bill of Rights'],
-    10: ['Hereditary monarchy', 'Unlimited government', 'Rule by military'],
-    11: ['U.S. Constitution', 'Gettysburg Address', 'Federalist Papers'],
-    12: ['Communism', 'Feudalism', 'Command economy'],
-    13: ['Only citizens follow laws', 'Presidents are above laws', 'Courts make laws without limits'],
-    14: ['Magna Carta', 'Gettysburg Address', 'Monroe Doctrine'],
-    15: ['To make one branch strongest', 'To remove elections', 'To give states no power'],
-    16: ['Federal, state, local', 'House, Senate, Cabinet', 'Congress, governors, mayors'],
-    17: ['Legislative branch', 'Judicial branch', 'State government'],
-    18: ['The President', 'Supreme Court', 'State governors'],
-    19: ['House and Cabinet', 'President and courts', 'Senate and Supreme Court'],
-    20: ['Appoint state governors', 'Print state driver licenses', 'Run local elections'],
-    21: ['50', '435', '538'],
-    22: ['2 years', '4 years', '8 years'],
-    24: ['100', '50', '538'],
-    25: ['6 years', '4 years', '8 years'],
-    26: ['To avoid elections', 'To appoint judges', 'To lead the military'],
-    27: ['One', 'Four', 'Fifty'],
-    28: ['To elect the President', 'To create a national holiday', 'To give governors power'],
-    31: ['Only voters in Washington, D.C.', 'All people worldwide', 'Only members of Congress'],
-    32: ['Members of the House', 'The President', 'Supreme Court justices'],
-    33: ['All people in the country', 'Only other representatives', 'Only their party'],
-    34: ['All U.S. citizens', 'The President', 'State governors'],
-    35: ['Every state gets the same number', 'The President decides', 'Senators assign them'],
-    36: ['2 years', '6 years', '8 years'],
-    37: ['The 10th Amendment', 'The 19th Amendment', 'The 14th Amendment'],
-    40: ['The Speaker of the House', 'The Chief Justice', 'The Secretary of State'],
-    41: ['Writes all laws', 'Decides every court case', 'Runs state legislatures'],
-    42: ['Vice President', 'Secretary of Defense', 'Speaker of the House'],
-    43: ['The Senate', 'The Chief Justice', 'The Speaker of the House'],
-    44: ['The Senate', 'Supreme Court', 'House of Representatives'],
-    45: ['Congress', 'The Supreme Court', 'State governors'],
-    46: ['Only Congress', 'Only the Supreme Court', 'State legislatures'],
-    47: ['Writes state laws', 'Elects the President', 'Commands the military'],
-    48: ['State senator', 'Supreme Court justice', 'Mayor'],
-    49: ['It appoints Cabinet members', 'It creates state laws', 'It chooses Supreme Court cases'],
-    50: ['Congress', 'The Cabinet', 'State legislatures'],
-    51: ['Makes all laws', 'Elects governors', 'Commands the military'],
-    52: ['Congress', 'Cabinet', 'Court of Appeals'],
-    53: ['5', '50', '100'],
-    54: ['1', '9', '100'],
-    55: ['4 years', '6 years', 'Until the next election'],
-    56: ['To campaign for office', 'To run state elections', 'To write laws'],
-    58: ['Issue driver licenses', 'Run public schools', 'Approve zoning'],
-    59: ['Declare war', 'Print money', 'Make treaties'],
-    60: ['All powers belong only to Congress', 'States cannot make laws', 'The President controls courts'],
-    63: ['Only landowners can vote', 'Citizens must own property', 'Only men can vote'],
-    64: ['All residents', 'Only taxpayers', 'Only elected officials'],
-    65: ['A guaranteed job', 'Free college', 'A driver license'],
-    66: ['A political party', 'The President', 'A state governor'],
-    67: ['Own a business', 'Vote in every election', 'Run for President'],
-    68: ['Buy property', 'Serve in Congress', 'Join the military'],
-    69: ['Ignore elected officials', 'Avoid community groups', 'Skip elections'],
-    70: ['Move to another state', 'Own a home', 'Join Congress'],
-    71: ['Optional donation', 'Only a state rule', 'A requirement for voting'],
-    72: ['To run for President', 'To get a driver license', 'To join Congress']
-  };
-  const topicalDistractors: Record<number, string[]> = {
-    99: ['Abigail Adams', 'Dolley Madison', 'Martha Washington', 'Eleanor Roosevelt', 'Clara Barton', 'Louisa May Alcott'],
-    83: ['Thomas Jefferson', 'John Adams', 'Benjamin Franklin', 'George Washington', 'Patrick Henry', 'Samuel Adams'],
-    117: ['Iroquois', 'Mohawk', 'Seminole', 'Choctaw', 'Hopi', 'Creek'],
-    126: ['Labor Day', 'Columbus Day', 'Thanksgiving Day', 'Christmas Day', 'Juneteenth', 'Memorial Day']
-  };
-  const senateDistractors: Record<number, string[]> = {
-    73: ['Military conquest', 'Royal inheritance', 'Mandatory service'],
-    74: ['Vikings', 'Ancient Romans', 'British soldiers'],
-    75: ['European nobles', 'Factory owners', 'Colonial governors'],
-    76: ['Civil War', 'War of 1812', 'World War II'],
-    77: ['Low taxes', 'Free trade', 'New statehood'],
-    78: ['George Washington', 'James Madison', 'Benjamin Franklin'],
-    79: ['July 4, 1787', 'September 17, 1787', 'November 11, 1918'],
-    80: ['Pearl Harbor', 'Gettysburg', 'Battle of the Alamo'],
-    81: ['Ohio', 'California', 'Texas'],
-    82: ['Declaration of Independence', 'Bill of Rights', 'Gettysburg Address'],
-    84: ['They created the Supreme Court', 'They ended the Revolution', 'They wrote the Bill of Rights'],
-    85: ['First President', 'Father of the Constitution', 'Author of Common Sense'],
-    86: ['First Secretary of the Treasury', 'Fourth President', 'First Postmaster General'],
-    87: ['First President', 'First Secretary of State', 'Father of Our Country'],
-    88: ['Third President', 'First Secretary of the Treasury', 'First Postmaster General'],
-    89: ['Fourth President', 'Third President', 'First President'],
-    90: ['Florida Territory', 'Oregon Territory', 'Alaska Territory'],
-    91: ['World War II', 'Revolutionary War', 'Korean War'],
-    92: ['War of 1812', 'Revolutionary War', 'Mexican-American War'],
-    93: ['Pearl Harbor', 'Valley Forge', 'Boston Tea Party'],
-    94: ['First President', 'Father of the Constitution', 'First Secretary of the Treasury'],
-    95: ['Created the Constitution', 'Ended the Revolutionary War', 'Gave women the vote'],
-    96: ['Revolutionary War', 'War of 1812', 'World War I'],
-    97: ['15th Amendment', '19th Amendment', '22nd Amendment'],
-    98: ['Before the Revolutionary War', 'During World War II', 'After September 11'],
-    99: ['Abigail Adams', 'Dolley Madison', 'Martha Washington', 'Eleanor Roosevelt'],
-    100: ['Civil War', 'Revolutionary War', 'War of 1812'],
-    101: ['To gain new western land', 'To end the Civil War', 'To create NATO'],
-    102: ['1776', '1870', '1945'],
-    103: ['A period of rapid growth', 'A U.S. military victory', 'A new Constitution'],
-    104: ['July 4, 1776', 'December 7, 1941', 'September 11, 2001'],
-    105: ['George Washington', 'Dwight Eisenhower', 'Abraham Lincoln'],
-    106: ['Boston Tea Party', 'Gettysburg Address', 'Louisiana Purchase'],
-    107: ['Writer of the Declaration', 'First Secretary of Treasury', 'Civil rights leader'],
-    108: ['China', 'Germany', 'Japan'],
-    109: ['Monarchy', 'Immigration', 'Westward expansion'],
-    110: ['To gain Louisiana Territory', 'To end the Civil War', 'To win independence from Britain'],
-    111: ['To gain Alaska', 'To create the Constitution', 'To end the Great Depression'],
-    112: ['Created the Supreme Court', 'Fought in World War II', 'Established national parks'],
-    113: ['First President', 'Father of Our Country', 'Wrote the Constitution'],
-    114: ['To end the Civil War', 'To stop communism in Korea', 'To win independence from Britain'],
-    115: ['The stock market crashed', 'Congress declared war', 'The Constitution was signed'],
-    116: ['Revolutionary War', 'War of 1812', 'Civil War'],
-    117: ['Viking', 'Roman', 'Saxon'],
-    118: ['The Electoral College', 'The Bill of Rights', 'The Louisiana Purchase'],
-    119: ['New York City', 'Philadelphia', 'Boston'],
-    120: ['San Francisco Bay', 'Boston Harbor', 'Chesapeake Bay'],
-    121: ['One for each President', 'One for each Senator', 'One for each amendment'],
-    122: ['One for each Senator', 'One for each original colony', 'One for each amendment'],
-    123: ['America the Beautiful', 'My Country, ’Tis of Thee', 'God Bless America'],
-    124: ['Many become separate', 'Government by the people', 'Freedom for all'],
-    125: ['A holiday for U.S. veterans', 'A holiday for presidents', 'A holiday for workers'],
-    127: ['A holiday honoring veterans', 'A holiday celebrating independence', 'A holiday honoring civil rights leaders'],
-    128: ['A holiday honoring soldiers who died', 'A holiday celebrating independence', 'A holiday for workers']
-  };
-  const personQuestion = /^(who\b|name one leader)/i.test(question.prompt) && !question.dynamic;
-  const numericQuestion = /how many|how long|how old|for how many|how many years/i.test(question.prompt);
-  const personDistractors = [
-    'George Washington', 'John Adams', 'Thomas Jefferson', 'James Madison', 'Benjamin Franklin',
-    'Abraham Lincoln', 'Frederick Douglass', 'Susan B. Anthony', 'Martin Luther King, Jr.',
-    'Eleanor Roosevelt', 'Dwight Eisenhower', 'Rosa Parks', 'Cesar Chavez', 'Thurgood Marshall'
-  ];
-  const numericDistractors = ['One (1)', 'Two (2)', 'Three (3)', 'Four (4)', 'Five (5)', 'Six (6)', 'Eight (8)', 'Nine (9)', 'Ten (10)', 'Twenty (20)', 'Fifty (50)', 'One hundred (100)', 'Four hundred thirty-five (435)'];
-  const distractors = civicsQuestions
-    .filter((candidate) => candidate.id !== question.id && !candidate.dynamic)
-    .flatMap((candidate) => candidate.acceptedAnswers)
-    .filter((answer) => !choices.includes(answer));
-
-  const allCorrect = new Set(question.acceptedAnswers.map((answer) => answer.toLowerCase()));
-  const contextual = [...(houseDistractors[question.id] ?? []), ...(senateDistractors[question.id] ?? []), ...(topicalDistractors[question.id] ?? [])]
-    .filter((answer) => !allCorrect.has(answer.toLowerCase()) && !choices.includes(answer));
-  const displayedChoices = new Set(choices.map((choice) => displayChoice(question, choice).toLowerCase()));
-  function addDistractor(distractor: string) {
-    const displayed = displayChoice(question, distractor).toLowerCase();
-    if (allCorrect.has(distractor.toLowerCase()) || displayedChoices.has(displayed) || isCorrectCivicsAnswer(question, displayChoice(question, distractor))) return;
-    choices.push(distractor);
-    displayedChoices.add(displayed);
-  }
-
-  for (const distractor of contextual) {
-    if (choices.length >= count) break;
-    addDistractor(distractor);
-  }
-
-  const fallback = personQuestion ? personDistractors : numericQuestion ? numericDistractors : distractors;
-  for (let index = 0; choices.length < count && index < fallback.length; index += 1) {
-    const distractor = fallback[(question.id * 7 + index * 17) % fallback.length];
-    addDistractor(distractor);
-  }
-
-  return choices.sort((left, right) => (left.length + question.id) % 5 - (right.length + question.id) % 5);
+  const right = question.acceptedAnswers[shownAnswer[question.id] ?? (question.id - 1) % question.acceptedAnswers.length];
+  const choices = [right, ...(wrongAnswers[question.id] ?? []).slice(0, count - 1)];
+  const place = (choice: string) => [...choice].reduce((total, letter) => (total * 31 + letter.charCodeAt(0)) % 9973, question.id * 97);
+  return choices.sort((left, right) => place(left) - place(right));
 }
 
 const smallNumberWords: Record<number, string> = {
@@ -327,6 +166,10 @@ function numberToWords(value: number): string | null {
 
 /** Keeps every numeric choice in a question visually consistent and removes USCIS parenthetical notation. */
 export function displayChoice(question: CivicsQuestion, choice: string) {
+  // These lose their meaning, or stand out from the other choices, without a word the rules below drop.
+  if (choice === '(For) life') return 'For life';
+  if (choice === '(Until) retirement') return 'Until retirement';
+  if (choice === 'The Civil War') return 'Civil War';
   const numericQuestion = /how many|how long|how old|for how many|how many years/i.test(question.prompt);
   const parentheticalNumber = choice.match(/\((\d+)\)/)?.[1];
   const parentheticalWord = choice.match(/\(([A-Za-z-]+)\)/)?.[1];
@@ -352,6 +195,7 @@ export function displayChoice(question: CivicsQuestion, choice: string) {
     // Historical person answers should display a full recognisable name in choices.
     if (/^[A-Za-z]+$/.test(first) && /^[A-Za-z.'’\-]+$/.test(last)) return `${first} ${last}`;
   }
-  const cleaned = choice.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  // A full stop on one choice but not the others gives the answer away.
+  const cleaned = choice.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().replace(/(?<!\b(?:D\.C|U\.S|Jr))\.$/, '');
   return cleaned ? `${cleaned[0].toUpperCase()}${cleaned.slice(1)}` : cleaned;
 }

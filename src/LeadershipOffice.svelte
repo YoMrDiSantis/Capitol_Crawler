@@ -9,9 +9,9 @@
   onMount(() => { secretaryGreetingOpen = !recovered; });
 </script>
 
-{#snippet waitingRoom()}<img src="/assets/luciana-disantis-office-waiting-room.png" alt="" />{/snippet}
+{#snippet waitingRoom()}<img src="/assets/luciana-disantis-office-waiting-room.webp" alt="" />{/snippet}
 {#snippet innerOffice()}
-  <img src="/assets/luciana-disantis-office.png" alt="" />
+  <img src="/assets/luciana-disantis-office.webp" alt="" />
   {#if !recovered}<img class="case-picture" src="/assets/luciana-disantis-briefcase-cutout.png" alt="" />{/if}
 {/snippet}
 

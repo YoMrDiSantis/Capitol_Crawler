@@ -27,7 +27,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 2,
-    "prompt": "What is the supreme law of the land? *",
+    "prompt": "What is the supreme law of the land?",
     "acceptedAnswers": [
       "(U.S.) Constitution"
     ],
@@ -86,7 +86,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 7,
-    "prompt": "How many amendments does the U.S. Constitution have? *",
+    "prompt": "How many amendments does the U.S. Constitution have?",
     "acceptedAnswers": [
       "Twenty-seven (27)"
     ],
@@ -409,7 +409,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 36,
-    "prompt": "The President of the United States is elected for how many years? *",
+    "prompt": "The President of the United States is elected for how many years?",
     "acceptedAnswers": [
       "Four (4) years"
     ],
@@ -419,9 +419,9 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 37,
-    "prompt": "The President of the United States can serve only two terms. Why? nd",
+    "prompt": "The President of the United States can serve only two terms. Why?",
     "acceptedAnswers": [
-      "(Because of) the 22  Amendment",
+      "(Because of) the 22nd Amendment",
       "To keep the president from becoming too powerful"
     ],
     "category": "government",
@@ -430,7 +430,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 38,
-    "prompt": "What is the name of the President of the United States now? *",
+    "prompt": "What is the name of the President of the United States now?",
     "acceptedAnswers": [
       "Visit uscis.gov/citizenship/testupdates for the name of the President of the United States."
     ],
@@ -440,7 +440,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 39,
-    "prompt": "What is the name of the Vice President of the United States now? *",
+    "prompt": "What is the name of the Vice President of the United States now?",
     "acceptedAnswers": [
       "Visit uscis.gov/citizenship/testupdates for the name of the Vice President of the United States."
     ],
@@ -495,7 +495,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 44,
-    "prompt": "Who vetoes bills? *",
+    "prompt": "Who vetoes bills?",
     "acceptedAnswers": [
       "The President (of the United States)"
     ],
@@ -687,7 +687,7 @@ export const civicsQuestions: CivicsQuestion[] = [
       "Provide protection (police)",
       "Provide safety (fire departments)",
       "Give a driver’s license",
-      "Approve zoning and land use th"
+      "Approve zoning and land use"
     ],
     "category": "government",
     "dynamic": false,
@@ -695,7 +695,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 60,
-    "prompt": "What is the purpose of the 10 Amendment?",
+    "prompt": "What is the purpose of the 10th Amendment?",
     "acceptedAnswers": [
       "(It states that the) powers not given to the federal government belong to the states or to the people."
     ],
@@ -840,8 +840,8 @@ export const civicsQuestions: CivicsQuestion[] = [
     "prompt": "Why is it important to pay federal taxes?",
     "acceptedAnswers": [
       "Required by law",
-      "All people pay to fund the federal government th",
-      "Required by the (U.S.) Constitution (16  Amendment)",
+      "All people pay to fund the federal government",
+      "Required by the (U.S.) Constitution (16th Amendment)",
       "Civic duty"
     ],
     "category": "government",
@@ -854,7 +854,7 @@ export const civicsQuestions: CivicsQuestion[] = [
     "acceptedAnswers": [
       "Required by law",
       "Civic duty",
-      "Makes the draft fair, if needed AMERICAN HISTORY A: Colonial Period and Independence"
+      "Makes the draft fair, if needed"
     ],
     "category": "government",
     "dynamic": false,
@@ -929,7 +929,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 78,
-    "prompt": "Who wrote the Declaration of Independence? *",
+    "prompt": "Who wrote the Declaration of Independence?",
     "acceptedAnswers": [
       "(Thomas) Jefferson"
     ],
@@ -1034,7 +1034,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 86,
-    "prompt": "George Washington is famous for many things. Name one. *",
+    "prompt": "George Washington is famous for many things. Name one.",
     "acceptedAnswers": [
       "“Father of Our Country”",
       "First president of the United States",
@@ -1081,7 +1081,7 @@ export const civicsQuestions: CivicsQuestion[] = [
       "One of the writers of the Federalist Papers",
       "Helped establish the First Bank of the United States",
       "Aide to General George Washington",
-      "Member of the Continental Congress B: 1800s"
+      "Member of the Continental Congress"
     ],
     "category": "history",
     "dynamic": false,
@@ -1140,7 +1140,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 94,
-    "prompt": "Abraham Lincoln is famous for many things. Name one. *",
+    "prompt": "Abraham Lincoln is famous for many things. Name one.",
     "acceptedAnswers": [
       "Freed the slaves (Emancipation Proclamation)",
       "Saved (or preserved) the Union",
@@ -1190,8 +1190,8 @@ export const civicsQuestions: CivicsQuestion[] = [
     "prompt": "When did all men get the right to vote?",
     "acceptedAnswers": [
       "After the Civil War",
-      "During Reconstruction th",
-      "(With the) 15  Amendment",
+      "During Reconstruction",
+      "(With the) 15th Amendment",
       "1870"
     ],
     "category": "history",
@@ -1207,7 +1207,7 @@ export const civicsQuestions: CivicsQuestion[] = [
       "Sojourner Truth",
       "Harriet Tubman",
       "Lucretia Mott",
-      "Lucy Stone C: Recent American History and Other Important Historical Information"
+      "Lucy Stone"
     ],
     "category": "history",
     "dynamic": false,
@@ -1300,8 +1300,8 @@ export const civicsQuestions: CivicsQuestion[] = [
     "prompt": "Dwight Eisenhower is famous for many things. Name one.",
     "acceptedAnswers": [
       "General during World War II",
-      "President at the end of (during) the Korean War th",
-      "34  president of the United States",
+      "President at the end of (during) the Korean War",
+      "34th president of the United States",
       "Signed the Federal-Aid Highway Act of 1956 (Created the Interstate System)"
     ],
     "category": "history",
@@ -1363,7 +1363,7 @@ export const civicsQuestions: CivicsQuestion[] = [
   },
   {
     "id": 113,
-    "prompt": "Martin Luther King, Jr. is famous for many things. Name one. *",
+    "prompt": "Martin Luther King, Jr. is famous for many things. Name one.",
     "acceptedAnswers": [
       "Fought for civil rights",
       "Worked for equality for all Americans",
@@ -1436,7 +1436,7 @@ export const civicsQuestions: CivicsQuestion[] = [
       "Shawnee",
       "Sioux",
       "Teton",
-      "Tuscarora For a complete list of tribes, please visit bia.gov."
+      "Tuscarora"
     ],
     "category": "history",
     "dynamic": false,
@@ -1452,7 +1452,7 @@ export const civicsQuestions: CivicsQuestion[] = [
       "Airplane",
       "Assembly line",
       "Landing on the moon",
-      "Integrated circuit (IC) SYMBOLS AND HOLIDAYS A: Symbols"
+      "Integrated circuit (IC)"
     ],
     "category": "history",
     "dynamic": false,
@@ -1473,7 +1473,10 @@ export const civicsQuestions: CivicsQuestion[] = [
     "prompt": "Where is the Statue of Liberty?",
     "acceptedAnswers": [
       "New York (Harbor)",
-      "Liberty Island [Also acceptable are New Jersey, near New York City, and on the Hudson (River).]"
+      "Liberty Island",
+      "New Jersey",
+      "Near New York City",
+      "On the Hudson (River)"
     ],
     "category": "symbols",
     "dynamic": false,
@@ -1517,7 +1520,7 @@ export const civicsQuestions: CivicsQuestion[] = [
     "prompt": "The Nation’s first motto was “E Pluribus Unum.” What does that mean?",
     "acceptedAnswers": [
       "Out of many, one",
-      "We all become one B: Holidays"
+      "We all become one"
     ],
     "category": "symbols",
     "dynamic": false,

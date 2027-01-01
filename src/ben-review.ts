@@ -22,7 +22,7 @@ export const benReviewTopics = [
   {
     id: 'influence', label: 'Influence (INF)', lines: [
       'Every correct answer earns Influence. Harder questions pay more.',
-      'Finding Notebook entries pays a little too. Spend your INF at the Rotunda Shop, or save it. Leftover INF helps your final score.'
+      'Finding Notebook entries pays a little too. Spend it at the Rotunda Shop. Your final score counts what you earn, so spending never hurts you.'
     ]
   },
   {
@@ -33,8 +33,8 @@ export const benReviewTopics = [
   },
   {
     id: 'shop', label: 'Rotunda Shop', lines: [
-      'Coffee pauses the timer. A Talking Points Memo takes away one wrong answer. A Hearing Aid clears up part of a mumbled question.',
-      'You can carry three of each. You never have to buy any of them.'
+      'Study questions show the answer and go in your Notebook. A Talking Points Memo turns a typed question into choices, or crosses out wrong ones. Coffee pauses the timer, and a Hearing Aid clears up a mumbled question.',
+      'You can carry three of each tool. Every fifth question you buy comes with a free Memo.'
     ]
   },
   {

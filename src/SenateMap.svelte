@@ -36,16 +36,13 @@
   }
   let player = $state<Cell>(arrival());
 
-  const sprites: Record<string, string> = {
-    'regina-alvarez': 'regina-alvarez', 'eleanor-vance': 'eleanor-vance', 'augustus-kane': 'augustus-kane', 'lucia-marchetti': 'lucia-marchetti',
-    'walt-iverson': 'male-congressman-1-light', 'bee-nakamura': 'female-congresswoman-2-light', 'roland-fitch': 'male-congressman-2-brown',
-    'corinne-vasquez': 'female-congresswoman-1-tan', 'del-ashworth': 'male-congressman-2-light', 'priya-okafor-lin': 'female-congresswoman-2-medium'
-  };
+  // Every senator has their own figure, named after their id, except Sen. Abbonizio, who uses a shared one.
+  const spriteFor = (id: string) => id === 'priya-okafor-lin' ? 'female-congresswoman-2-medium' : id;
   const prop = (id: string) => senatePlan.props.find((item) => item.id === id)!;
   const points = $derived<Point[]>([
     { id: 'archive', label: 'ARCHIVE BASEMENT', target: senateDoors.archive, run: onarchive },
     { id: 'overtime', label: 'CLOAKROOM / SUBWAY', target: senateDoors.overtime, run: onovertime },
-    { id: 'leadership', label: leadershipOfficeClosed ? 'LEADERSHIP OFFICE · LOCKED' : 'LEADERSHIP CORRIDOR', target: senateDoors.leadership, run: () => onprop(leadershipOfficeClosed ? 'leadership-office-locked' : 'leadership-office') },
+    { id: 'leadership', label: leadershipOfficeClosed ? 'SEN. ABBONIZIO’S OFFICE · LOCKED' : 'SEN. ABBONIZIO’S OFFICE', target: senateDoors.leadership, run: () => onprop(leadershipOfficeClosed ? 'leadership-office-locked' : 'leadership-office') },
     { id: 'rotunda', label: 'RETURN TO ROTUNDA', target: senateDoors.rotunda, run: onrotunda, sign: { x: 1400, y: 1862 } },
     { id: 'senate-clerk', label: "CLERK'S TABLE", target: prop('senate-clerk'), run: () => onprop('senate-clerk') },
     { id: 'senate-papers', label: 'FLOOR PAPERS', target: prop('senate-papers'), run: () => onprop('senate-papers') },
@@ -57,7 +54,7 @@
     ...encounters.map((encounter) => {
       const done = completed.includes(encounter.id);
       const shut = locked.includes(encounter.id);
-      return { id: encounter.id, name: encounter.name, cell: senatorCells[encounter.id], sprite: sprites[encounter.id], mark: done ? '✓' : shut ? '×' : held.includes(encounter.id) ? 'H' : '!', disabled: done || shut, run: () => oninteract(encounter) };
+      return { id: encounter.id, name: encounter.name, cell: senatorCells[encounter.id], sprite: spriteFor(encounter.id), mark: done ? '✓' : shut ? '×' : held.includes(encounter.id) ? 'H' : '!', disabled: done || shut, run: () => oninteract(encounter) };
     }),
     { id: 'senate-staff', name: 'Floor Staff', cell: senateStaff['senate-staff'], sprite: 'male-congressman-1-tan', run: () => onprop('senate-staff') },
     { id: 'senate-page', name: 'Senate Page', cell: senateStaff['senate-page'], sprite: 'female-congresswoman-1-brown', run: () => onprop('senate-page') }

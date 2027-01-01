@@ -46,7 +46,7 @@
     <!-- Filing cabinets -->
     {#each [22, 56] as x}<rect {x} y="104" width="32" height="70" fill="#14242c" />{#each [106, 129, 152] as y}<rect x={x + 2} {y} width="28" height="20" fill="#7d8b8f" /><rect x={x + 2} {y} width="28" height="2" fill="#aab6b8" /><rect x={x + 10} y={y + 5} width="12" height="5" fill="#f3ead0" /><rect x={x + 12} y={y + 13} width="8" height="2" fill="#3b4a4c" />{/each}{/each}
     <image href={house('house-plant.svg')} x="86" y="92" width="38" height="76" />
-    <image href="/assets/portraits/west-wing-briefer-neutral.png" x="191" y="58" width="104" height="104" class="sharp" />
+    <image href="/assets/portraits/small/west-wing-briefer-neutral.webp" x="191" y="58" width="104" height="104" class="sharp" />
     {@render desk(152, 152, 180)}{@render lamp(158, 131)}{@render papers(186, 145)}{@render papers(192, 139)}{@render phone(292, 141)}
   {:else if room === 'operations'}
     <!-- Schedule -->
@@ -60,7 +60,7 @@
     <!-- Mail cart -->
     <path d="M22 130h84v5H22zM22 166h84v5H22zM22 130h4v56h-4zM102 130h4v56h-4z" fill="#3b4a4c" /><path d="M20 126h88v5H20z" fill="#7d8b8f" /><path d="M28 116h20v11H28z" fill="#d3ab78" /><path d="M50 112h16v15H50z" fill="#f3ead0" /><path d="M52 115h9v2h-9z" fill="#b3302f" /><path d="M69 118h29v9H69z" fill="#c09259" /><path d="M81 118h4v9h-4z" fill="#f0d98c" /><path d="M30 148h30v18H30z" fill="#c09259" /><path d="M64 153h34v13H64z" fill="#f3ead0" /><path d="M66 156h30v1H66zM66 160h30v1H66z" fill="#8c8370" /><g shape-rendering="geometricPrecision"><circle cx="28" cy="189" r="6" fill="#14242c" /><circle cx="100" cy="189" r="6" fill="#14242c" /></g>
     <image href={house('house-plant.svg')} x="428" y="102" width="40" height="80" /><image href={house('house-water-cooler.svg')} x="376" y="96" width="42" height="84" />
-    <image href="/assets/portraits/west-wing-operations-aide-neutral.png" x="188" y="58" width="104" height="104" class="sharp" />
+    <image href="/assets/portraits/small/west-wing-operations-aide-neutral.webp" x="188" y="58" width="104" height="104" class="sharp" />
     {@render desk(150, 152, 180)}{@render phone(160, 141)}
     <!-- Lunch: a sandwich, an apple, and coffee -->
     <path d="M286 151h40v3h-40z" fill="#dfe8ee" /><path d="M289 146h16v5h-16z" fill="#d9a45b" /><path d="M289 148h16v1h-16z" fill="#5d8f4a" /><path d="M289 144h16v3h-16z" fill="#e8bb74" /><path d="M309 145h6v6h-6z" fill="#c0392f" /><path d="M311 143h2v2h-2z" fill="#4a6b33" /><path d="M318 142h7v9h-7z" fill="#fff9e6" /><path d="M318 144h7v3h-7z" fill="#8a5a38" />

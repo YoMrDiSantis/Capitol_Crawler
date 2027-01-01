@@ -17,6 +17,10 @@
   import ClotureTransition from './ClotureTransition.svelte';
   import WhiteHouse from './WhiteHouse.svelte';
   import OvalOffice from './OvalOffice.svelte';
+  import OvalOfficeRoom from './OvalOfficeRoom.svelte';
+  import { holdToWalk } from './hold-to-walk';
+  import MusicToggle from './MusicToggle.svelte';
+  import type { LedgerLine, LedgerStep } from './CampaignLedger.svelte';
   import BillCelebration from './BillCelebration.svelte';
   import VetoOverride from './VetoOverride.svelte';
   import OverrideFinale from './OverrideFinale.svelte';
@@ -33,6 +37,7 @@
   import StudentProfile from './StudentProfile.svelte';
   import RotundaHub from './RotundaHub.svelte';
   import RotundaMap from './RotundaMap.svelte';
+  import OfficeDoorNotice from './OfficeDoorNotice.svelte';
   import SenateMap from './SenateMap.svelte';
   import MapRoom from './MapRoom.svelte';
   import ArchiveBasement from './ArchiveBasement.svelte';
@@ -53,23 +58,32 @@
   import { isCorrectCivicsAnswer, validateSupportedDynamicAnswer } from './civics-validation';
   import { dynamicAnswerSummary } from './dynamic-answers';
   import { districtsForZip } from './zip-lookup';
-import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLedger, houseQuestionIds, requiredVotes, senateEncounters, senateQuestionIds, type Encounter, type HouseVoteLedger } from './game';
-  import { oppositeTrait, traitPairs, type Trait } from './npc-dialogue';
+  import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLedger, houseQuestionBank, houseStart, requiredVotes, senateEncounters, senateQuestionBank, type Encounter, type HouseVoteLedger } from './game';
+  import { easyModePenalty, answerReward, findReward, questionsPerFreeMemo, shopPrices, shopQuestionIds } from './economy';
+  import LossScreen from './LossScreen.svelte';
+  import RogueQuestion from './RogueQuestion.svelte';
 
-   const rotundaShopQuestionIds = [7, 10, 14, 20, 23, 30, 37, 41, 48, 51, 58, 63, 65, 67, 69, 73, 77, 80, 81, 83, 91, 93, 99, 100, 106, 113, 117, 121, 126, 127];
    type Save = {
     version: 28; playerX: number; playerY: number; votes: number; influence: number; completed: string[]; locked: string[];
-      committeeStatus: string; committeeAmendments: string[]; encounteredQuestionIds: number[]; correctQuestionIds: number[]; notebookQuestionIds: number[]; notebookSources: Record<number, string>; touristClaims: string[]; delNotebookCountAtContact: number | null; committeeQuestionIds: number[]; filibusterQuestionIds: number[]; filibusterIntroSeen?: boolean; overtimeQuestionIds: number[]; ovalOfficeQuestionIds: number[]; attempts: Record<string, number>; rapportScores: Record<string, number>; leaderTraits: Record<string, Trait>; stanceTags: Trait[]; scoutedLeaders: string[]; archiveBriefingRecovered: boolean; priyaBriefcaseRecovered: boolean; abbonizioOfficeClosed?: boolean; houseLedger: HouseVoteLedger; inventory: Inventory; housePassageSeen: boolean; benTutorialComplete: boolean; senateVotes: number; senateCompleted: string[]; senateLocked: string[]; senateAttempts: Record<string, number>; filibusterResolved: boolean; resolvedHolds: string[]; gridlock: boolean; rogueNodes: number[]; bossAttempts: string[]; whiteHouseUnlocked: boolean; presidentAlignment: 'ally' | 'opposition'; billBecameLaw: boolean; scoreLocked: boolean; overrideActive: boolean; jurisdictionCode: string; zip?: string; minutes: number; completionMinutes: number | null; ovalOfficeAccuracyBonus: number; washingtonGhostComplete: boolean; lincolnGhostComplete: boolean; ghostWhispers: string[]; seenVocabulary: string[]; vocabularyEasterEggSeen: boolean; playerName: string; playerFirstName: string; playerLastName: string; playerPresentation: 'female' | 'male'; playerSkinTone: string; playerParty: 'D' | 'R'; completionRoute: 'signed' | 'override'; duncanFound: boolean; cheated?: boolean;
+      committeeStatus: string; committeeAmendments: string[]; encounteredQuestionIds: number[]; correctQuestionIds: number[]; notebookQuestionIds: number[]; notebookSources: Record<number, string>; touristClaims: string[]; delNotebookCountAtContact: number | null; committeeQuestionIds: number[]; filibusterQuestionIds: number[]; filibusterIntroSeen?: boolean; overtimeQuestionIds: number[]; ovalOfficeQuestionIds: number[]; attempts: Record<string, number>; scoutedLeaders: string[]; archiveBriefingRecovered: boolean; priyaBriefcaseRecovered: boolean; abbonizioOfficeClosed?: boolean; abbonizioMet?: boolean; billChosen?: boolean; influenceEarned?: number; easyMode?: boolean; scoutTrainingSeen?: boolean; houseLedger: HouseVoteLedger; inventory: Inventory; housePassageSeen: boolean; benTutorialComplete: boolean; senateVotes: number; senateCompleted: string[]; senateLocked: string[]; senateAttempts: Record<string, number>; filibusterResolved: boolean; resolvedHolds: string[]; gridlock: boolean; rogueNodes: number[]; bossAttempts: string[]; whiteHouseUnlocked: boolean; presidentAlignment: 'ally' | 'opposition'; billBecameLaw: boolean; scoreLocked: boolean; overrideActive: boolean; jurisdictionCode: string; zip?: string; minutes: number; completionMinutes: number | null; ovalOfficeAccuracyBonus: number; washingtonGhostComplete: boolean; lincolnGhostComplete: boolean; ghostWhispers: string[]; seenVocabulary: string[]; vocabularyEasterEggSeen: boolean; playerName: string; playerFirstName: string; playerLastName: string; playerPresentation: 'female' | 'male'; playerSkinTone: string; playerParty: 'D' | 'R'; completionRoute: 'signed' | 'override'; duncanFound: boolean; cheated?: boolean; ovalIntroSeen?: boolean;
   };
    const SAVE_KEY = 'capitol-hill-crawler-save-v28';
   const CERTIFICATE_KEY = 'capitol-hill-crawler-last-completion-v1';
-  type CompletionRecord = { playerName: string; route: 'signed' | 'override'; houseVotes: number; senateVotes: number; notebookEntries: number; influence: number; score: number; cheated?: boolean };
+  // Set the first time a campaign is lost on this browser. It opens Easy Mode for good.
+  const EASY_KEY = 'capitol-hill-crawler-easy-mode-v1';
+  type CompletionRecord = { playerName: string; route: 'signed' | 'override'; houseVotes: number; senateVotes: number; notebookEntries: number; influence: number; score: number; cheated?: boolean; easy?: boolean };
 
-  let screen = $state<'title' | 'game' | 'rotunda' | 'senate' | 'archive' | 'office' | 'subway' | 'whiteHouse' | 'dc'>('title');
-  let playerX = $state(3000);
-  let playerY = $state(900);
+  let screen = $state<'title' | 'game' | 'rotunda' | 'senate' | 'archive' | 'office' | 'subway' | 'whiteHouse' | 'ovalRoom' | 'dc'>('title');
+  let playerX = $state(houseStart.x);
+  let playerY = $state(houseStart.y);
   let votes = $state(0);
   let influence = $state(0);
+  /** Everything earned this campaign. The score uses this, so spending never costs points. */
+  let influenceEarned = $state(0);
+  let easyMode = $state(false);
+  let easyUnlocked = $state(false);
+  let lossOpen = $state(false);
+  let rogueNodeOpen = $state<number | null>(null);
   let completed = $state<string[]>([]);
   let locked = $state<string[]>([]);
   let committeeStatus = $state('Not started');
@@ -83,6 +97,8 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let housePassageOpen = $state(false);
   let benTutorialComplete = $state(false);
   let benTutorialOpen = $state(false);
+  /** True once the player has said yes to the newspaper clipping at the Bill Scroll. */
+  let billChosen = $state(false);
   let benReviewOpen = $state(false);
   let carOwnerOpen = $state(false);
   // Set by the code word at the blue car in D.C. It opens every door and voids the final score.
@@ -102,6 +118,8 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let clotureOpen = $state(false);
   let whiteHouseUnlocked = $state(false);
   let ovalOfficeOpen = $state(false);
+  let ovalIntroSeen = $state(false);
+  let cameFromOval = $state(false);
   let presidentAlignment = $state<'ally' | 'opposition'>(Math.random() < .5 ? 'ally' : 'opposition');
   let billBecameLaw = $state(false);
   let scoreLocked = $state(false);
@@ -116,7 +134,8 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let zipDistricts = $state<number[] | null>(null);
   let profileOpen = $state(false);
   let nightAlternatesOpen = $state(false);
-  let activeRapportBonus = $state(0);
+  let afterHours = $state(false);
+  let pendingQuestionIds: Record<string, number> = {};
   let washingtonGhostOpen = $state(false);
   let lincolnGhostOpen = $state(false);
   let washingtonGhostComplete = $state(false);
@@ -135,15 +154,10 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let assetCreditsOpen = $state(false);
   let mapRoom = $state<{ roomId: 'west-cloakroom' | 'east-cloakroom' | 'west-caucus' | 'east-caucus'; title: string; description: string; source: string } | null>(null);
   let houseInteractionBlocked = $state(false);
-  let rapportScores = $state<Record<string, number>>({});
-  let leaderTraits = $state<Record<string, Trait>>({});
-  let stanceTags = $state<Trait[]>([]);
   let scoutedLeaders = $state<string[]>([]);
   let scoutLeaderId = $state<'augustus-kane' | 'lucia-marchetti' | null>(null);
   let scoutTrainingOpen = $state(false);
   let scoutTrainingSeen = $state(false);
-  let scoutTargetId = $state<string | null>(null);
-  let houseScoutTargets = $state<string[]>([]);
   let wrenWasFirstMeeting = $state(false);
   let touristClaims = $state<string[]>([]);
    let touristPanelOpen = $state(false);
@@ -152,6 +166,9 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let houseContactOpen = $state(false);
   let archiveBriefingRecovered = $state(false);
   let priyaBriefcaseRecovered = $state(false);
+  /** Her office opens only after the player has met Sen. Abbonizio on the Senate floor. */
+  let abbonizioMet = $state(false);
+  let officeDoorNotice = $state(false);
   let abbonizioOfficeClosed = $state(false);
   let delNotebookCountAtContact = $state<number | null>(null);
   let completionRoute = $state<'signed' | 'override'>('signed');
@@ -175,6 +192,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let correctQuestionIds = $state<number[]>([]);
   let notebookQuestionIds = $state<number[]>([]);
   let notebookSources = $state<Record<number, string>>({});
+  let questionsBought = $derived(Object.values(notebookSources).filter((source) => source === 'Rotunda Shop').length);
   let committeeQuestionIds = $state<number[]>([]);
   let filibusterQuestionIds = $state<number[]>([]);
   let overtimeQuestionIds = $state<number[]>([]);
@@ -193,9 +211,10 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   let notes = $derived(civicsQuestionIds(notebookQuestionIds).map((id) => {
     const question = civicsQuestionById.get(id)!;
     // Dynamic questions store USCIS proctor boilerplate as their accepted answer, so the Notebook
-    // shows the resolved current answer instead of "Answers will vary."
-    const answers = dynamicAnswerSummary(question, jurisdictionCode, zipDistricts ?? undefined) ?? question.acceptedAnswers.join('; ');
-    return { id, category: question.category as CivicsCategory, title: question.prompt, source: notebookSources[id] ?? 'Study find', text: `Accepted answers: ${answers}${civicsStudyNotes[id] ? ` Study note: ${civicsStudyNotes[id]}` : ''}` };
+    // shows the resolved current answer, or a short note when there is none, instead of "Answers will vary."
+    const currentAnswer = dynamicAnswerSummary(question, jurisdictionCode, zipDistricts ?? undefined);
+    const answers = currentAnswer ? [currentAnswer] : question.dynamic ? ['This answer changes over time. Ask your teacher who it is now.'] : question.acceptedAnswers;
+    return { id, category: question.category as CivicsCategory, title: question.prompt, source: notebookSources[id] ?? 'Study find', answers, studyNote: civicsStudyNotes[id] };
   }));
   let whiteHouseOpen = $derived(whiteHouseUnlocked || cheated);
   let overrideReady = $derived(overrideActive && (cheated || (votes >= 290 && senateVotes >= 67)));
@@ -204,7 +223,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     : overrideActive ? 'The President vetoed the bill. Congress can still make it law with two-thirds of each chamber: 290 votes in the House and 67 in the Senate.'
     : whiteHouseUnlocked ? 'The Senate is behind you. Go to the White House and meet the President in the Oval Office.'
     : votes >= requiredVotes ? `The House passed your bill. Cross the Rotunda to the Senate. You have ${senateVotes} of the 60 votes you need there.`
-    : !completed.includes('wren-castellano') && !locked.includes('wren-castellano') ? 'Start on the House floor with Representative Wren Castellano. She remembers being new, and she will give you a fair hearing.'
+    : !completed.includes('wren-castellano') && !locked.includes('wren-castellano') ? 'Start on the House floor with Representative Wren Castellano. Look for the gold circle, or follow the gold arrow. She remembers being new, and she will give you a fair hearing.'
     : `Keep talking to members on the House floor. You have ${votes} of the 218 votes you need.`
   );
   let progress = $derived(Math.min(100, Math.round(votes / requiredVotes * 100)));
@@ -217,23 +236,53 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     // A multiple-choice option list is built from the question's stored accepted answer, which for
     // a dynamic question is USCIS proctor boilerplate rather than a name. Ask these open-response,
     // which is also how "name your representative" is asked in the real interview.
-    if (question?.dynamic && (mode === 'multiple' || mode === 'matrix')) mode = 'short';
+    if (easyMode) mode = 'multiple';
+    else if (question?.dynamic && (mode === 'multiple' || mode === 'matrix')) mode = 'short';
     return { ...encounter, affiliation: `${party}-${encounter.affiliation.split('-')[1]}`, mode };
   }
   let alignedHouseEncounters = $derived(houseEncounters.map((encounter) => partyAdjustedEncounter(encounter)));
   let alignedSenateEncounters = $derived(senateEncounters.map((encounter) => partyAdjustedEncounter(encounter)));
-  let committeeRapport = $derived(
-    completed.length
-      ? Math.round(completed.reduce((total, id) => total + (rapportScores[id] ?? 50), 0) / completed.length)
-      : 50
-  );
+  // A chamber is lost once its remaining members cannot bring the bill to the votes it needs.
+  let lostChamber = $derived.by((): 'House' | 'Senate' | null => {
+    if (easyMode || cheated || overrideActive || billBecameLaw || whiteHouseUnlocked) return null;
+    if (votes < requiredVotes) {
+      const open = houseEncounters.filter((encounter) => !completed.includes(encounter.id) && !locked.includes(encounter.id)).reduce((total, encounter) => total + encounter.votes, 0);
+      const markup = committeeStatus.startsWith('Markup passed') || committeeStatus.startsWith('Markup incomplete') || votes + open < 175 ? 0 : houseLedger.committeeVotes;
+      return votes + open + markup < requiredVotes ? 'House' : null;
+    }
+    const open = senateEncounters.filter((encounter) => !['augustus-kane', 'lucia-marchetti'].includes(encounter.id) && !senateCompleted.includes(encounter.id) && !senateLocked.includes(encounter.id)).reduce((total, encounter) => total + encounter.votes, 0);
+    return !filibusterResolved && senateVotes + open < 50 ? 'Senate' : null;
+  });
   let speedBonus = $derived(completionMinutes === null ? 0 : completionMinutes <= 4320 ? 2000 : completionMinutes <= 5760 ? 1000 : 0);
   let correctAnswerPoints = $derived(correctQuestionIds.length * 25);
   let notebookEntryPoints = $derived(notes.length * 10);
-  let finalScore = $derived(2000 + correctAnswerPoints + notebookEntryPoints + ovalOfficeAccuracyBonus + (notes.length === 128 ? 2000 : 0) + speedBonus + Math.min(3200, influence * 3));
+  let finalScore = $derived(2000 + correctAnswerPoints + notebookEntryPoints + ovalOfficeAccuracyBonus + (notes.length === 128 ? 2000 : 0) + speedBonus + Math.min(3200, influenceEarned) - (easyMode ? easyModePenalty : 0));
+  // The Campaign Ledger in the Oval Office shows the same score as it builds, before the bill is law.
+  let ledgerLines = $derived<LedgerLine[]>([
+    { label: 'Bill becomes law', points: billBecameLaw ? 2000 : 0, note: billBecameLaw ? 'Earned' : 'Worth 2,000' },
+    { label: 'Correct answers', points: correctAnswerPoints, note: `${correctQuestionIds.length} right, 25 points each` },
+    { label: 'Notebook entries', points: notebookEntryPoints, note: `${notes.length} of 128, 10 points each` },
+    { label: 'Full Notebook', points: notes.length === 128 ? 2000 : 0, note: notes.length === 128 ? 'All 128 found' : 'Find all 128 for 2,000' },
+    { label: 'INF earned', points: Math.min(3200, influenceEarned), note: 'Spending never lowers this' },
+    { label: 'Speed bonus', points: speedBonus, note: completionMinutes !== null ? 'Set when the bill became law' : minutes <= 4320 ? 'Worth 2,000 if it becomes law now' : minutes <= 5760 ? 'Worth 1,000 if it becomes law now' : 'Time has run out' },
+    { label: 'Oval Office accuracy', points: ovalOfficeAccuracyBonus, note: 'Up to 800 for a quick finish' },
+    ...(easyMode && billBecameLaw ? [{ label: 'Easy Mode', points: -easyModePenalty, note: 'Taken off at the end' }] : [])
+  ]);
+  let ledgerScore = $derived(scoreLocked && lastCompletion ? lastCompletion.score : ledgerLines.reduce((total, line) => total + line.points, 0));
+  let ledgerSteps = $derived<LedgerStep[]>([
+    { label: 'Pass the House', note: `${votes} votes · ${requiredVotes} needed`, done: votes >= requiredVotes },
+    { label: 'Committee changes', note: committeeAmendments.length ? committeeAmendments.join(', ') : 'None added to the bill', done: committeeAmendments.length > 0 },
+    { label: 'Clear the Senate', note: `${senateVotes} votes`, done: whiteHouseUnlocked },
+    ...(overrideActive || completionRoute === 'override' ? [{ label: 'Override the veto', note: `House ${votes} of 290 · Senate ${senateVotes} of 67`, done: billBecameLaw }] : []),
+    { label: 'Make it law', note: billBecameLaw ? completionRoute === 'override' ? 'Passed over a veto' : 'Signed by the President' : overrideActive ? 'Vetoed for now' : 'Meet with the President', done: billBecameLaw },
+    { label: 'Fill the Notebook', note: `${notes.length} of 128 entries`, done: notes.length === 128 }
+  ]);
+
+   onMount(holdToWalk);
 
    onMount(() => {
      hasSave = Boolean(localStorage.getItem(SAVE_KEY));
+     easyUnlocked = localStorage.getItem(EASY_KEY) === 'yes';
      try { lastCompletion = JSON.parse(localStorage.getItem(CERTIFICATE_KEY) ?? 'null') as CompletionRecord | null; } catch { lastCompletion = null; }
      try {
       houseLayout = loadHouseLayout(localStorage);
@@ -246,25 +295,62 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
    }
 
   function save() {
-    const data: Save = { version: 28, playerX, playerY, votes, influence, completed, locked, committeeStatus, committeeAmendments, encounteredQuestionIds, correctQuestionIds, notebookQuestionIds, notebookSources, touristClaims, delNotebookCountAtContact, committeeQuestionIds, filibusterQuestionIds, filibusterIntroSeen, overtimeQuestionIds, ovalOfficeQuestionIds, attempts, rapportScores, leaderTraits, stanceTags, scoutedLeaders, archiveBriefingRecovered, priyaBriefcaseRecovered, abbonizioOfficeClosed, houseLedger, inventory, housePassageSeen, benTutorialComplete, senateVotes, senateCompleted, senateLocked, senateAttempts, filibusterResolved, resolvedHolds, gridlock, rogueNodes, bossAttempts, whiteHouseUnlocked, presidentAlignment, billBecameLaw, scoreLocked, overrideActive, jurisdictionCode, zip, minutes, completionMinutes, ovalOfficeAccuracyBonus, washingtonGhostComplete, lincolnGhostComplete, ghostWhispers, seenVocabulary, vocabularyEasterEggSeen, playerName, playerFirstName, playerLastName, playerPresentation, playerSkinTone, playerParty, completionRoute, duncanFound, cheated };
+    const data: Save = { version: 28, playerX, playerY, votes, influence, completed, locked, committeeStatus, committeeAmendments, encounteredQuestionIds, correctQuestionIds, notebookQuestionIds, notebookSources, touristClaims, delNotebookCountAtContact, committeeQuestionIds, filibusterQuestionIds, filibusterIntroSeen, overtimeQuestionIds, ovalOfficeQuestionIds, attempts, scoutedLeaders, archiveBriefingRecovered, priyaBriefcaseRecovered, abbonizioOfficeClosed, abbonizioMet, billChosen, influenceEarned, easyMode, scoutTrainingSeen, houseLedger, inventory, housePassageSeen, benTutorialComplete, senateVotes, senateCompleted, senateLocked, senateAttempts, filibusterResolved, resolvedHolds, gridlock, rogueNodes, bossAttempts, whiteHouseUnlocked, presidentAlignment, billBecameLaw, scoreLocked, overrideActive, jurisdictionCode, zip, minutes, completionMinutes, ovalOfficeAccuracyBonus, washingtonGhostComplete, lincolnGhostComplete, ghostWhispers, seenVocabulary, vocabularyEasterEggSeen, playerName, playerFirstName, playerLastName, playerPresentation, playerSkinTone, playerParty, completionRoute, duncanFound, cheated, ovalIntroSeen };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     hasSave = true;
   }
 
-  function newGame() {
-    playerX = 3000; playerY = 900; votes = 0; influence = 0; completed = []; locked = []; committeeStatus = 'Not started'; committeeAmendments = []; committeeOpen = false; committeeAmbushOpen = false; committeeAmbushQuestionId = null; committeeEased = false; inventory = { coffee: 0, memo: 0, hearingAid: 0, superPac: 0 }; houseLedger = generateHouseVoteLedger(); housePassageSeen = false; housePassageOpen = false; benTutorialComplete = false; benTutorialOpen = false; senateVotes = 0; senateCompleted = []; senateLocked = []; senateAttempts = {}; filibusterIntroSeen = false; filibusterResolved = false; resolvedHolds = []; gridlock = false; rogueNodes = []; bossAttempts = []; whiteHouseUnlocked = false; presidentAlignment = Math.random() < .5 ? 'ally' : 'opposition'; billBecameLaw = false; scoreLocked = false; overrideActive = false; jurisdictionCode = ''; zip = ''; zipDistricts = null; profileOpen = true;
-    attempts = {}; rapportScores = {}; leaderTraits = {}; stanceTags = []; scoutedLeaders = []; touristClaims = []; archiveBriefingRecovered = false; priyaBriefcaseRecovered = false; abbonizioOfficeClosed = false; encounteredQuestionIds = []; correctQuestionIds = []; notebookQuestionIds = []; notebookSources = {}; committeeQuestionIds = []; filibusterQuestionIds = []; overtimeQuestionIds = []; ovalOfficeQuestionIds = []; activeQuestionId = null; corinneHoldQuestionId = null; minutes = 8 * 60; completionMinutes = null; ovalOfficeAccuracyBonus = 0; washingtonGhostComplete = false; lincolnGhostComplete = false; ghostWhispers = []; seenVocabulary = []; vocabularyEasterEggSeen = false; playerName = 'Representative'; playerFirstName = ''; playerLastName = ''; playerParty = 'D'; completionRoute = 'signed'; duncanFound = false; cheated = false;
+  function newGame(easy = false) {
+    easyMode = easy;
+    playerX = houseStart.x; playerY = houseStart.y; votes = 0; influence = 0; completed = []; locked = []; committeeStatus = 'Not started'; committeeAmendments = []; committeeOpen = false; committeeAmbushOpen = false; committeeAmbushQuestionId = null; committeeEased = false; inventory = { coffee: 0, memo: 0, hearingAid: 0, superPac: 0 }; houseLedger = generateHouseVoteLedger(); housePassageSeen = false; housePassageOpen = false; benTutorialComplete = false; benTutorialOpen = false; senateVotes = 0; senateCompleted = []; senateLocked = []; senateAttempts = {}; filibusterIntroSeen = false; filibusterResolved = false; resolvedHolds = []; gridlock = false; rogueNodes = []; bossAttempts = []; whiteHouseUnlocked = false; presidentAlignment = easy || Math.random() < .5 ? 'ally' : 'opposition'; billBecameLaw = false; scoreLocked = false; overrideActive = false; jurisdictionCode = ''; zip = ''; zipDistricts = null; profileOpen = true;
+    pendingQuestionIds = {}; delNotebookCountAtContact = null;
+    attempts = {}; influenceEarned = 0; lossOpen = false; rogueNodeOpen = null; scoutTrainingSeen = false; wrenWasFirstMeeting = false; afterHours = false; scoutedLeaders = []; touristClaims = []; archiveBriefingRecovered = false; priyaBriefcaseRecovered = false; abbonizioOfficeClosed = false; abbonizioMet = false; officeDoorNotice = false; billChosen = false; encounteredQuestionIds = []; correctQuestionIds = []; notebookQuestionIds = []; notebookSources = {}; committeeQuestionIds = []; filibusterQuestionIds = []; overtimeQuestionIds = []; ovalOfficeQuestionIds = []; activeQuestionId = null; corinneHoldQuestionId = null; minutes = 8 * 60; completionMinutes = null; ovalOfficeAccuracyBonus = 0; washingtonGhostComplete = false; lincolnGhostComplete = false; ghostWhispers = []; seenVocabulary = []; vocabularyEasterEggSeen = false; playerName = 'Representative'; playerFirstName = ''; playerLastName = ''; playerParty = 'D'; completionRoute = 'signed'; duncanFound = false; cheated = false; ovalIntroSeen = false; cameFromOval = false;
     screen = 'rotunda'; showBrief = false; characterCreationOpen = true; save();
+  }
+
+  /** After a loss the player keeps their name, profile and Notebook, and starts again on the House floor. */
+  function retryCampaign(easy: boolean) {
+    const kept = { notebookQuestionIds, notebookSources, touristClaims, duncanFound, washingtonGhostComplete, lincolnGhostComplete, ghostWhispers, seenVocabulary, vocabularyEasterEggSeen, playerName, playerFirstName, playerLastName, playerPresentation, playerSkinTone, playerParty, jurisdictionCode, zip };
+    newGame(easy);
+    ({ notebookQuestionIds, notebookSources, touristClaims, duncanFound, washingtonGhostComplete, lincolnGhostComplete, ghostWhispers, seenVocabulary, vocabularyEasterEggSeen, playerName, playerFirstName, playerLastName, playerPresentation, playerSkinTone, playerParty, jurisdictionCode, zip } = kept);
+    void refreshZipDistricts();
+    characterCreationOpen = false; profileOpen = false; benTutorialComplete = true; billChosen = true;
+    enterHouse();
+    announcement = easy ? 'Easy Mode is on. Every question is multiple choice.' : 'A new campaign begins. Your Notebook came with you.';
+    save();
+  }
+
+  function checkForLoss() {
+    if (!lostChamber) return;
+    localStorage.setItem(EASY_KEY, 'yes');
+    easyUnlocked = true;
+    lossOpen = true;
+  }
+
+  function earnInfluence(amount: number) {
+    influence += amount;
+    influenceEarned += amount;
   }
 
   function continueGame() {
     try {
       const data = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '') as Save;
       if (data.version !== 28) return newGame();
-      ({ playerX, playerY, votes, influence, completed, locked, committeeStatus, committeeAmendments, encounteredQuestionIds, correctQuestionIds, notebookQuestionIds, notebookSources, touristClaims, delNotebookCountAtContact, committeeQuestionIds, filibusterQuestionIds, overtimeQuestionIds, ovalOfficeQuestionIds, attempts, rapportScores, leaderTraits, stanceTags, scoutedLeaders, archiveBriefingRecovered, priyaBriefcaseRecovered, houseLedger, inventory, housePassageSeen, benTutorialComplete, senateVotes, senateCompleted, senateLocked, senateAttempts, filibusterResolved, resolvedHolds, gridlock, rogueNodes, bossAttempts, whiteHouseUnlocked, presidentAlignment, billBecameLaw, scoreLocked, overrideActive, jurisdictionCode, minutes, completionMinutes, ovalOfficeAccuracyBonus, washingtonGhostComplete, lincolnGhostComplete, ghostWhispers, seenVocabulary, vocabularyEasterEggSeen, playerName, playerFirstName, playerLastName, playerPresentation, playerSkinTone, playerParty, completionRoute, duncanFound } = data);
+      ({ playerX, playerY, votes, influence, completed, locked, committeeStatus, committeeAmendments, encounteredQuestionIds, correctQuestionIds, notebookQuestionIds, notebookSources, touristClaims, delNotebookCountAtContact, committeeQuestionIds, filibusterQuestionIds, overtimeQuestionIds, ovalOfficeQuestionIds, attempts, scoutedLeaders, archiveBriefingRecovered, priyaBriefcaseRecovered, houseLedger, inventory, housePassageSeen, benTutorialComplete, senateVotes, senateCompleted, senateLocked, senateAttempts, filibusterResolved, resolvedHolds, gridlock, rogueNodes, bossAttempts, whiteHouseUnlocked, presidentAlignment, billBecameLaw, scoreLocked, overrideActive, jurisdictionCode, minutes, completionMinutes, ovalOfficeAccuracyBonus, washingtonGhostComplete, lincolnGhostComplete, ghostWhispers, seenVocabulary, vocabularyEasterEggSeen, playerName, playerFirstName, playerLastName, playerPresentation, playerSkinTone, playerParty, completionRoute, duncanFound } = data);
       abbonizioOfficeClosed = data.abbonizioOfficeClosed ?? false;
+      abbonizioMet = data.abbonizioMet ?? (priyaBriefcaseRecovered || resolvedHolds.includes('priya-okafor-lin'));
+      billChosen = data.billChosen ?? benTutorialComplete;
+      officeDoorNotice = false;
       filibusterIntroSeen = data.filibusterIntroSeen ?? false;
       cheated = data.cheated ?? false;
+      ovalIntroSeen = data.ovalIntroSeen ?? false;
+      cameFromOval = false;
+      pendingQuestionIds = {};
+      influenceEarned = data.influenceEarned ?? influence;
+      easyMode = data.easyMode ?? false;
+      scoutTrainingSeen = data.scoutTrainingSeen ?? completed.length > 0;
+      lossOpen = false;
+      rogueNodeOpen = null;
       // Added after v28 shipped, so it is read defensively rather than bumping the save version
       // and wiping every campaign in progress.
       zip = data.zip ?? '';
@@ -275,6 +361,10 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
       committeeEased = false;
       screen = 'rotunda';
       showBrief = false;
+      // Bring back the Senate step a page reload interrupted, or the White House would never open.
+      filibusterOpen = !filibusterResolved && !whiteHouseUnlocked && senateVotes >= 50 && filibusterQuestionIds.length === 5;
+      clotureOpen = filibusterResolved && !gridlock && !whiteHouseUnlocked;
+      checkForLoss();
     } catch { newGame(); }
   }
 
@@ -282,12 +372,19 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     return ids.filter((id) => civicsQuestionById.has(id));
   }
 
-  function selectQuestion(encounter: Encounter) {
-    const pool = activeLevel === 'house' ? houseQuestionIds(completed.length) : senateQuestionIds(senateVotes >= 50);
-    const choices = pool.filter((id) => !encounteredQuestionIds.includes(id) && isEligibleLiveQuestion(id));
-    if (!choices.length) return null;
-    const offset = [...encounter.id].reduce((total, character) => total + character.charCodeAt(0), 0) + encounteredQuestionIds.length;
-    return choices[offset % choices.length];
+  /**
+   * Draws random questions that have not been asked yet in this chamber. When too few are left,
+   * the whole bank goes back in the hat.
+   */
+  function drawQuestions(bank: number[], count: number, fixedAnswersOnly = false) {
+    const eligible = bank.filter(fixedAnswersOnly || easyMode ? isEligibleFixedAnswerQuestion : isEligibleLiveQuestion);
+    let drawn = shuffleQuestions(eligible.filter((id) => !encounteredQuestionIds.includes(id))).slice(0, count);
+    if (drawn.length < count) {
+      encounteredQuestionIds = encounteredQuestionIds.filter((id) => !bank.includes(id));
+      drawn = [...drawn, ...shuffleQuestions(eligible.filter((id) => !drawn.includes(id))).slice(0, count - drawn.length)];
+    }
+    encounteredQuestionIds = [...encounteredQuestionIds, ...drawn];
+    return drawn;
   }
 
   function isEligibleLiveQuestion(id: number) {
@@ -304,13 +401,6 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     return isEligibleLiveQuestion(id) && !civicsQuestionById.get(id)?.dynamic;
   }
 
-  function reserveQuestions(pool: number[], count: number) {
-    const available = pool.filter((id) => !encounteredQuestionIds.includes(id) && isEligibleLiveQuestion(id));
-    const reserved = shuffleQuestions(available).slice(0, count);
-    encounteredQuestionIds = [...encounteredQuestionIds, ...reserved];
-    return reserved;
-  }
-
   function shuffleQuestions(ids: number[]) {
     const shuffled = [...ids];
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -325,19 +415,18 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     if (encounter.id === 'del-ashworth' && delNotebookCountAtContact === null) delNotebookCountAtContact = notebookQuestionIds.length;
     if (activeLevel === 'senate' && isHoldLeader(encounter.id) && !resolvedHolds.includes(encounter.id)) {
       if (encounter.id === 'corinne-vasquez' && corinneHoldQuestionId === null) {
-        corinneHoldQuestionId = shuffleQuestions(senateQuestionIds(true)
-          .filter((id) => !encounteredQuestionIds.includes(id) && isEligibleFixedAnswerQuestion(id)))[0] ?? 73;
+        corinneHoldQuestionId = drawQuestions(senateQuestionBank, 1, true)[0];
       }
       activeHoldId = encounter.id;
+      if (encounter.id === 'priya-okafor-lin' && !abbonizioMet) { abbonizioMet = true; save(); }
       return;
     }
-    const questionId = selectQuestion(encounter);
-    if (questionId === null) {
-      announcement = 'No eligible question remains in this test save. Start a new campaign to refresh the study pool.';
-      return;
-    }
-    encounteredQuestionIds = [...encounteredQuestionIds, questionId];
-    ensureLeaderTrait(encounter.id);
+    openEncounter(encounter);
+  }
+  function openEncounter(encounter: Encounter) {
+    // Leaving a conversation does not swap the question: this member asks the same one next time.
+    const questionId = pendingQuestionIds[encounter.id] ?? drawQuestions(activeLevel === 'house' ? houseQuestionBank : senateQuestionBank, 1)[0];
+    pendingQuestionIds[encounter.id] = questionId;
     activeQuestionId = questionId;
     activeQuestionData = civicsQuestionById.get(questionId) ?? null;
     active = partyAdjustedEncounter(encounter, activeQuestionData);
@@ -347,64 +436,9 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     // active-level state saved during a previous map transition.
     activeLevel = 'house';
     if (encounter.id === 'wren-castellano' && completed.length === 0 && !scoutTrainingSeen) wrenWasFirstMeeting = true;
-    active = null;
-    activeQuestionId = null;
-    activeQuestionData = null;
-    const pool = houseQuestionIds(completed.length);
-    const starterChoices = pool.filter((id) => !encounteredQuestionIds.includes(id) && isEligibleLiveQuestion(id));
-    // Never block a House leader because a prior playtest reserved every starter question.
-    // A clean new campaign still begins with 1-16; this is only an exhausted-pool safety path.
-    const expandedChoices = houseQuestionIds(4).filter((id) => !encounteredQuestionIds.includes(id) && isEligibleLiveQuestion(id));
-    const choices = starterChoices.length ? starterChoices : expandedChoices;
-    if (!choices.length) {
-      announcement = 'The current House study pool is empty. Start a new campaign to reset this playtest save.';
-      return;
-    }
-    const offset = [...encounter.id].reduce((total, character) => total + character.charCodeAt(0), 0) + encounteredQuestionIds.length;
-    const selectedQuestionId = choices[offset % choices.length];
-    // Reserve when the encounter opens. This prevents repeats even if the player leaves
-    // the dialog without answering or returns to the same leader immediately.
-    encounteredQuestionIds = [...encounteredQuestionIds, selectedQuestionId];
-    ensureLeaderTrait(encounter.id);
-    activeQuestionId = selectedQuestionId;
-    activeQuestionData = civicsQuestionById.get(selectedQuestionId) ?? null;
-    active = partyAdjustedEncounter(encounter, activeQuestionData);
+    openEncounter(encounter);
     houseContactOpen = false;
-    announcement = `Opening ${encounter.name}'s encounter with Question ${selectedQuestionId}.`;
-  }
-  function updateRapport(choice: Trait | 'neutral') {
-    if (!active) return { rapport: 50, message: 'Rapport unchanged.' };
-    const preferred = activeTraitFor(active.id);
-    // A night conversation is easier, but its temporary context bonus should not
-    // become permanent Rapport after the player leaves the encounter.
-    const current = (rapportScores[active.id] ?? 50) + activeRapportBonus;
-    if (choice === 'neutral') return { rapport: current, message: 'Rapport unchanged: you chose a respectful, neutral response.' };
-    const change = choice === preferred ? 15 : -15;
-    const contradiction = stanceTags.includes(oppositeTrait(choice));
-    const nextRapport = Math.max(0, Math.min(100, current + change + (contradiction ? -5 : 0)));
-    rapportScores = { ...rapportScores, [active.id]: Math.max(0, Math.min(100, nextRapport - activeRapportBonus)) };
-    stanceTags = [...stanceTags, choice];
-    save();
-    const outcome = `Rapport ${change > 0 ? '+' : ''}${change}: ${change > 0 ? 'they appreciated that approach.' : 'that approach did not land well.'}`;
-    return { rapport: nextRapport, message: `${outcome}${contradiction ? ' This leader noticed that your earlier approach was different. Rapport gained was reduced by 5.' : ''}` };
-  }
-  function activeTraitFor(id: string): Trait {
-    if (id === 'wren-castellano') return 'compromiser';
-    if (leaderTraits[id]) return leaderTraits[id];
-    const pair = traitPairs[(id.length + playerName.length) % traitPairs.length];
-    return pair[(id.charCodeAt(0) + playerName.length) % 2];
-  }
-  function alternativeTraitFor(id: string): Trait {
-    const activeTrait = activeTraitFor(id);
-    const pair = traitPairs.find((candidate) => candidate.includes(activeTrait));
-    return pair ? (pair[0] === activeTrait ? pair[1] : pair[0]) : 'idealistic';
-  }
-  function ensureLeaderTrait(id: string) {
-    if (id === 'wren-castellano' || leaderTraits[id]) return;
-    leaderTraits = { ...leaderTraits, [id]: activeTraitFor(id) };
-  }
-  function hasRapportPhase(encounter: Encounter) {
-    return true;
+    announcement = `Opening ${encounter.name}'s encounter.`;
   }
 
   function beginNightAlternate(id: string) {
@@ -412,12 +446,13 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     nightAlternatesOpen = false;
     if (!encounter || completed.includes(id)) return;
     activeLevel = 'house';
-    activeRapportBonus = 10;
+    afterHours = true;
     beginEncounter(encounter);
   }
 
   function resolveEncounter(correct: boolean) {
     if (!active) return;
+    delete pendingQuestionIds[active.id];
     const questionId = activeQuestionId;
     const completedIds = activeLevel === 'house' ? completed : senateCompleted;
     const attemptMap = activeLevel === 'house' ? attempts : senateAttempts;
@@ -432,38 +467,35 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
           committeeStatus = 'Markup interrupted';
           // One question is used by Ada's floor interruption; seven distinct
           // questions remain for the self-contained Committee sequence.
-          committeeQuestionIds = reserveQuestions(houseQuestionIds(completed.length + 1).filter(isEligibleFixedAnswerQuestion), 8);
+          committeeQuestionIds = drawQuestions(houseQuestionBank, 8, true);
           committeeAmbushQuestionId = committeeQuestionIds[0] ?? null;
           committeeAmbushOpen = true;
           announcement = 'An extreme House member stops you as your bill is pulled toward Committee markup.';
         }
       }
       else { senateCompleted = [...senateCompleted, active.id]; senateVotes += active.votes; minutes = (minutes + active.votes * 10) % 1440; }
-      influence += active.mode === 'multiple' ? 15 : active.mode === 'short' ? 25 : 40;
+      earnInfluence(answerReward[active.mode]);
       if (questionId !== null && !correctQuestionIds.includes(questionId)) correctQuestionIds = [...correctQuestionIds, questionId];
       announcement = `${active.name} joined your coalition. ${active.votes} votes secured.`;
-      if (activeLevel === 'house') {
-      }
     } else if (!correct) {
       const nextAttempt = (attemptMap[active.id] ?? 0) + 1;
-      if (activeLevel === 'house') { attempts = { ...attempts, [active.id]: nextAttempt }; if (nextAttempt >= 2 && !overrideActive) locked = [...locked, active.id]; }
-      else { senateAttempts = { ...senateAttempts, [active.id]: nextAttempt }; if (nextAttempt >= 2 && !overrideActive) senateLocked = [...senateLocked, active.id]; }
+      if (activeLevel === 'house') { attempts = { ...attempts, [active.id]: nextAttempt }; if (nextAttempt >= 2 && !overrideActive && !easyMode) locked = [...locked, active.id]; }
+      else { senateAttempts = { ...senateAttempts, [active.id]: nextAttempt }; if (nextAttempt >= 2 && !overrideActive && !easyMode) senateLocked = [...senateLocked, active.id]; }
     }
-    active = null; activeQuestionId = null; activeQuestionData = null; activeRapportBonus = 0;
+    active = null; activeQuestionId = null; activeQuestionData = null; afterHours = false;
     save();
     if (votes >= requiredVotes && !housePassageSeen) housePassageOpen = true;
-    if (activeLevel === 'senate' && senateVotes >= 50 && !filibusterResolved) { filibusterQuestionIds = reserveQuestions(senateQuestionIds(true), 5); filibusterIntroSeen = false; filibusterOpen = true; save(); }
+    if (activeLevel === 'senate' && senateVotes >= 50 && !filibusterResolved) { filibusterQuestionIds = drawQuestions(senateQuestionBank, 5, true); filibusterIntroSeen = false; filibusterOpen = true; save(); }
     if (activeLevel === 'senate' && senateVotes >= 60 && !whiteHouseUnlocked && !gridlock) clotureOpen = true;
+    checkForLoss();
   }
 
   function skipRepresentativeQuestion() {
     representativeLookupOpen = false;
     if (!activeQuestionId || !active) return;
-    const pool = activeLevel === 'house' ? houseQuestionIds(completed.length) : senateQuestionIds(senateVotes >= 50);
-    const replacement = pool.find((id) => id !== 29 && !encounteredQuestionIds.includes(id) && isEligibleLiveQuestion(id));
-    if (replacement === undefined) { active = null; activeQuestionId = null; activeQuestionData = null; return; }
-    encounteredQuestionIds = [...encounteredQuestionIds, replacement];
+    const replacement = drawQuestions(activeLevel === 'house' ? houseQuestionBank : senateQuestionBank, 1, true)[0];
     activeQuestionId = replacement;
+    pendingQuestionIds[active.id] = replacement;
     activeQuestionData = civicsQuestionById.get(replacement) ?? null;
     announcement = 'The U.S. Representative question was swapped without penalty.';
     save();
@@ -479,14 +511,16 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     const award = passed ? houseLedger.committeeVotes : 15;
     votes += award;
     committeeAmendments = result.amendments;
+    earnInfluence(result.amendments.length * answerReward.multiple);
     committeeStatus = passed ? `Markup passed · +${award} votes` : `Markup incomplete · +15 votes`;
     committeeOpen = false;
     // Markup returns the player to the known-safe center of the House chamber.
-    playerX = 3000;
-    playerY = 900;
+    playerX = houseStart.x;
+    playerY = houseStart.y;
     announcement = passed ? `Committee markup passed. ${award} House votes secured.` : 'Committee markup is incomplete. 15 House votes secured.';
     save();
     if (votes >= requiredVotes && !housePassageSeen) housePassageOpen = true;
+    checkForLoss();
   }
 
   function openCommittee() {
@@ -497,7 +531,8 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     save();
   }
 
-  function finishCommitteeAmbush(prepared: boolean) {
+  function finishCommitteeAmbush(prepared: boolean, answeredRight: boolean) {
+    if (answeredRight) earnInfluence(answerReward.multiple);
     committeeEased = prepared;
     committeeStatus = 'Markup unlocked';
     committeeAmbushOpen = false;
@@ -509,7 +544,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     if (zone === 'committee') {
       if (committeeStatus === 'Not started') {
         if (!cheated) { announcement = 'The Committee door is locked. Reach 175 House votes first.'; return; }
-        committeeQuestionIds = reserveQuestions(houseQuestionIds(completed.length + 1).filter(isEligibleFixedAnswerQuestion), 8);
+        committeeQuestionIds = drawQuestions(houseQuestionBank, 8, true);
         committeeStatus = 'Markup unlocked';
       }
       openCommittee();
@@ -539,19 +574,22 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur());
   }
 
-  function buyPowerUp(item: PowerUpId, cost: number) {
-    if (influence < cost || inventory[item] >= (item === 'superPac' ? 2 : 3)) return;
-    influence -= cost;
+  function buyPowerUp(item: PowerUpId) {
+    if (influence < shopPrices[item] || inventory[item] >= (item === 'superPac' ? 2 : 3)) return;
+    influence -= shopPrices[item];
     inventory = { ...inventory, [item]: inventory[item] + 1 };
     save();
   }
   function buyNotebookQuestion(questionId: number) {
-    if (influence < 25 || notebookQuestionIds.includes(questionId)) return;
-    influence -= 25;
+    if (influence < shopPrices.question || notebookQuestionIds.includes(questionId)) return;
+    influence -= shopPrices.question;
     notebookQuestionIds = [...notebookQuestionIds, questionId];
     notebookSources = { ...notebookSources, [questionId]: 'Rotunda Shop' };
-    influence += 15;
-    announcement = `Notebook entry added: Question ${questionId}. +15 INF.`;
+    announcement = `Notebook entry added: Question ${questionId}.`;
+    if (questionsBought % questionsPerFreeMemo === 0 && inventory.memo < 3) {
+      inventory = { ...inventory, memo: inventory.memo + 1 };
+      announcement += ' A free Talking Points Memo came with it.';
+    }
     save();
   }
 
@@ -579,7 +617,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     screen = 'game';
     activeLevel = 'house';
     // Always enter the House at an open aisle in the main chamber, never inside a room boundary.
-    if (playerX < 350 || playerX > 7000 || playerY < 420 || playerY > 1300) { playerX = 3000; playerY = 900; }
+    if (playerX < 350 || playerX > 7000 || playerY < 420 || playerY > 1300) { playerX = houseStart.x; playerY = houseStart.y; }
     showBrief = false;
   }
 
@@ -597,17 +635,31 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     if (screen === 'game' && !sourceAlreadyCollected('Mr. Ben Venello House-floor guidance')) discoverNotebookEntry('Mr. Ben Venello House-floor guidance');
   }
 
+  /** Ben writes the first entry during his tutorial, so every player sees how the Notebook works. */
+  function openFirstNotebookEntry() {
+    const id = 2;
+    if (!notebookQuestionIds.includes(id)) {
+      notebookQuestionIds = [...notebookQuestionIds, id];
+      notebookSources = { ...notebookSources, [id]: 'Mr. Ben Venello' };
+      save();
+    }
+    focusedNotebookEntryIds = [id];
+    notebookTab = 'entries';
+    notebookOpen = true;
+  }
+
   function finishBenTutorial() {
     benTutorialComplete = true;
     benTutorialOpen = false;
     save();
   }
 
-  function finishFilibuster(passed: boolean) {
+  function finishFilibuster(passed: boolean, correct: number) {
+    earnInfluence(correct * answerReward.multiple);
     filibusterOpen = false;
     filibusterResolved = true;
     gridlock = !passed;
-    if (!passed) { overtimeQuestionIds = reserveQuestions(senateQuestionIds(true), 10); screen = 'subway'; activeLevel = 'senate'; }
+    if (!passed) { overtimeQuestionIds = drawQuestions(senateQuestionBank, 10, true); screen = 'subway'; activeLevel = 'senate'; }
     if (passed) clotureOpen = true;
     announcement = passed ? 'Cloture achieved. Your bill is headed to the White House.' : 'The filibuster held. Find a route through the Cloakroom and Subway.';
     save();
@@ -621,9 +673,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     if (!activeHoldId || !result.resolved) return;
     if (result.spent) influence -= result.spent;
     resolvedHolds = [...resolvedHolds, activeHoldId];
-    if (activeHoldId === 'corinne-vasquez' && corinneHoldQuestionId !== null && !encounteredQuestionIds.includes(corinneHoldQuestionId)) {
-      encounteredQuestionIds = [...encounteredQuestionIds, corinneHoldQuestionId];
-    }
+    if (activeHoldId === 'corinne-vasquez') earnInfluence(answerReward.multiple);
     announcement = 'Hold released. This Senator is now available to meet.';
     activeHoldId = null;
     save();
@@ -651,6 +701,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     if (!correct || rogueNodes.includes(id)) return;
     rogueNodes = [...rogueNodes, id];
     senateVotes += 1;
+    earnInfluence(answerReward.multiple);
     if (rogueNodes.length >= 10) { gridlock = false; announcement = 'All Rogue Senator Nodes are secured. Gridlock is broken.'; }
     if (!gridlock && senateVotes >= 60 && !whiteHouseUnlocked) clotureOpen = true;
     save();
@@ -666,23 +717,19 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   function useSuperPac() {
     if (inventory.superPac < 1) return;
     const additions = Array.from({ length: 10 }, (_, index) => index + 1).filter((id) => !rogueNodes.includes(id)).slice(0, 5);
-    inventory = { ...inventory, superPac: 0 };
+    inventory = { ...inventory, superPac: inventory.superPac - 1 };
     rogueNodes = [...rogueNodes, ...additions];
     senateVotes += additions.length;
     if (rogueNodes.length >= 10) { gridlock = false; announcement = 'The Super PAC Injection cleared the remaining Rogue Nodes and broke Gridlock.'; }
     else announcement = 'Super PAC Injection cleared five Rogue Senator Nodes.';
     save();
   }
-  function openRogueNode(nodeId: number) {
-    const questionId = overtimeQuestionIds[nodeId - 1];
-    if (questionId === undefined) return;
-    const question = civicsQuestionById.get(questionId);
-    if (!question) return;
-    const answer = window.prompt(`Rogue Senator Node ${nodeId}\n\n${question.prompt}\n\nType your answer:`);
-    if (!answer) return;
-    const correct = isCorrectCivicsAnswer(question, answer, 1, resolveDynamicAnswer);
-    announcement = correct ? `Rogue Senator ${nodeId} is with you. +1 Senate vote.` : `Rogue Senator ${nodeId} is not convinced. Check your Notebook and try again.`;
+  function answerRogueNode(nodeId: number, answer: string) {
+    const question = civicsQuestionById.get(overtimeQuestionIds[nodeId - 1]);
+    const correct = Boolean(question && isCorrectCivicsAnswer(question, answer, easyMode ? 0 : 1, resolveDynamicAnswer));
+    announcement = correct ? `Rogue Senator ${nodeId} is with you. +1 Senate vote.` : `Rogue Senator ${nodeId} is not convinced yet.`;
     resolveRogueNode(nodeId, correct);
+    return correct;
   }
   function returnFromSubway() { screen = 'senate'; activeLevel = 'senate'; }
 
@@ -695,15 +742,15 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
 
   function enterOvalOffice() {
     if (overrideReady) { overrideFinaleOpen = true; return; }
-    // The Oval Office is a separate final assessment. It draws from the full curriculum
-    // without consuming or being limited by the campaign's no-duplicate encounter pool.
-    ovalOfficeQuestionIds = shuffleQuestions([...civicsQuestionById.keys()]
-      .filter((id) => !encounteredQuestionIds.includes(id) && isEligibleFixedAnswerQuestion(id)))
+    screen = 'ovalRoom';
+  }
+
+  /** The questions start when the player tells the President they are ready. */
+  function meetPresident() {
+    if (billBecameLaw) return;
+    // The President draws from all 128 questions and may repeat ones already asked in Congress.
+    ovalOfficeQuestionIds = shuffleQuestions([...civicsQuestionById.keys()].filter(isEligibleFixedAnswerQuestion))
       .slice(0, presidentAlignment === 'ally' ? 20 : 10);
-    if (ovalOfficeQuestionIds.length < (presidentAlignment === 'ally' ? 20 : 10)) {
-      ovalOfficeQuestionIds = shuffleQuestions([...civicsQuestionById.keys()].filter(isEligibleFixedAnswerQuestion))
-        .slice(0, presidentAlignment === 'ally' ? 20 : 10);
-    }
     ovalOfficeOpen = true;
   }
 
@@ -722,20 +769,23 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
 
   function lockScore() {
     scoreLocked = true; celebrationOpen = false;
-    lastCompletion = { playerName, route: completionRoute, houseVotes: votes, senateVotes, notebookEntries: notes.length, influence, score: cheated ? 0 : finalScore, cheated };
+    lastCompletion = { playerName, route: completionRoute, houseVotes: votes, senateVotes, notebookEntries: notes.length, influence: influenceEarned, score: cheated ? 0 : finalScore, cheated, easy: easyMode };
     localStorage.setItem(CERTIFICATE_KEY, JSON.stringify(lastCompletion));
     certificateOpen = true; announcement = cheated ? 'Campaign finished with a cheat code. No score recorded.' : `Final score locked: ${finalScore}.`; save();
   }
   function continueExploring() { celebrationOpen = false; screen = 'dc'; save(); }
   function returnToCongress() {
     overrideOpen = false;
+    // Every member in both chambers gets a fresh chance to vote on the override.
+    senateLocked = [];
+    senateAttempts = {};
     if (votes < 290) {
       locked = [];
       attempts = {};
       // The override route can be opened from the White House or D.C., so do not
       // reuse a saved House coordinate that may be outside the chamber walkways.
-      playerX = 3000;
-      playerY = 900;
+      playerX = houseStart.x;
+      playerY = houseStart.y;
       houseInteractionBlocked = false;
       mapRoom = null;
       screen = 'game';
@@ -743,8 +793,6 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
       save();
     }
     else {
-      senateLocked = [];
-      senateAttempts = {};
       senatePlayerX = 3100;
       senatePlayerY = 920;
       screen = 'senate';
@@ -801,7 +849,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     return Object.values(notebookSources).includes(source);
   }
   function randomFieldEntries(count: number) {
-    const available = [...civicsQuestionById.keys()].filter((id) => !rotundaShopQuestionIds.includes(id) && !notebookQuestionIds.includes(id));
+    const available = [...civicsQuestionById.keys()].filter((id) => !shopQuestionIds.includes(id) && !notebookQuestionIds.includes(id));
     const shuffled = [...available].sort(() => Math.random() - .5);
     return shuffled.slice(0, count);
   }
@@ -811,10 +859,10 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     if (id === undefined) { announcement = 'You have already collected every field Notebook study entry.'; return undefined; }
     notebookQuestionIds = [...notebookQuestionIds, id];
     notebookSources = { ...notebookSources, [id]: source };
-    influence += 15;
+    earnInfluence(findReward);
     const question = civicsQuestionById.get(id)!;
     studyNotice = { questionId: id, question: question.prompt, answer: question.acceptedAnswers[0], stepsRemaining: 5 };
-    announcement = `Oh look! You found Question ${id}: ${question.prompt} +15 INF.`;
+    announcement = `Oh look! You found Question ${id}: ${question.prompt} +${findReward} INF.`;
     save();
     return { question: question.prompt, answer: question.acceptedAnswers[0] };
   }
@@ -842,8 +890,8 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     const pack = randomFieldEntries(5);
     notebookQuestionIds = [...notebookQuestionIds, ...pack];
     notebookSources = { ...notebookSources, ...Object.fromEntries(pack.map((id) => [id, 'Duncan Johnson 5-pack'])) };
-    influence += pack.length * 15;
-    announcement = `Duncan Johnson shares a 5-pack of Notebook study entries as a special thank you: Questions ${pack.join(', ')}. +${pack.length * 15} INF.`;
+    earnInfluence(pack.length * findReward);
+    announcement = `Duncan Johnson shares a 5-pack of Notebook study entries as a special thank you: Questions ${pack.join(', ')}. +${pack.length * findReward} INF.`;
     save();
   }
   function claimTouristPack(id: string, count: number, source: string) {
@@ -852,10 +900,10 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     touristClaims = [...touristClaims, id];
     notebookQuestionIds = [...notebookQuestionIds, ...pack];
     notebookSources = { ...notebookSources, ...Object.fromEntries(pack.map((questionId) => [questionId, `${source} ${count}-pack`])) };
-    influence += pack.length * 15;
+    earnInfluence(pack.length * findReward);
     const question = pack.length ? civicsQuestionById.get(pack[0]) : null;
      if (question) studyNotice = { questionId: question.id, question: question.prompt, answer: question.acceptedAnswers[0], stepsRemaining: 5, questionIds: pack };
-    announcement = `${source} shared ${pack.length} new Notebook study ${pack.length === 1 ? 'entry' : 'entries'}. +${pack.length * 15} INF.`;
+    announcement = `${source} shared ${pack.length} new Notebook study ${pack.length === 1 ? 'entry' : 'entries'}. +${pack.length * findReward} INF.`;
     save();
   }
   function finishScouting() {
@@ -864,7 +912,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     const source = scoutLeaderId === 'augustus-kane' ? 'Cloakroom scouting intel' : 'Press Row scouting intel';
     discoverNotebookEntry(source);
     scoutLeaderId = null;
-    announcement = 'Scouting intel logged. You now have a reliable Rapport clue for that Senator.';
+    announcement = 'The staffer shared a study entry for your Notebook.';
     save();
   }
 </script>
@@ -875,32 +923,34 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   <PrivacyPage />
 {:else}
   {#if screen === 'title'}
-    <TitleScreen canContinue={hasSave} hasCertificate={Boolean(lastCompletion)} onstart={newGame} oncontinue={continueGame} oncertificate={() => { if (lastCompletion) certificateOpen = true; }} oncredits={() => assetCreditsOpen = true} />
+    <TitleScreen canContinue={hasSave} {easyUnlocked} hasCertificate={Boolean(lastCompletion)} onstart={() => newGame()} oneasy={() => newGame(true)} oncontinue={continueGame} oncertificate={() => { if (lastCompletion) certificateOpen = true; }} oncredits={() => assetCreditsOpen = true} />
   {:else if screen === 'rotunda'}
-    <RotundaMap paused={benTutorialOpen || benReviewOpen || shopOpen || billScrollOpen || notebookOpen || profileOpen || characterCreationOpen} housePassed={votes >= requiredVotes || cheated} tutorialComplete={benTutorialComplete} {playerName} playerPresentation={playerPresentation} playerSkinTone={playerSkinTone} playerParty={playerParty} onhouse={enterHouse} onshop={() => shopOpen = true} onbill={() => billScrollOpen = true} onnotebook={() => { notebookTab = 'entries'; notebookOpen = true; }} onguide={() => { notebookTab = 'vocabulary'; notebookOpen = true; }} onprofile={openProfile} ondc={() => screen = 'dc'} onsenate={enterSenate} ondiscover={() => discoverNotebookEntry('Rotunda Civics Exhibit')} onben={talkToBen} />
+    <RotundaMap paused={benTutorialOpen || benReviewOpen || shopOpen || billScrollOpen || notebookOpen || profileOpen || characterCreationOpen} housePassed={votes >= requiredVotes || cheated} tutorialComplete={benTutorialComplete} {billChosen} {jurisdictionCode} onchoosebill={() => { billChosen = true; save(); }} {playerName} playerPresentation={playerPresentation} playerSkinTone={playerSkinTone} playerParty={playerParty} onhouse={enterHouse} onshop={() => shopOpen = true} onbill={() => billScrollOpen = true} onnotebook={() => { notebookTab = 'entries'; notebookOpen = true; }} onguide={() => { notebookTab = 'vocabulary'; notebookOpen = true; }} onprofile={openProfile} ondc={() => screen = 'dc'} onsenate={enterSenate} ondiscover={() => discoverNotebookEntry('Rotunda Civics Exhibit')} onben={talkToBen} />
     {:else if screen === 'dc'}
       <DcOverworld {minutes} paused={carOwnerOpen} oncar={() => carOwnerOpen = true} {whiteHouseOpen} notebookEntries={notes.length} {touristClaims} washingtonGhostComplete={washingtonGhostComplete} lincolnGhostComplete={lincolnGhostComplete} playerSkinTone={playerSkinTone} playerPresentation={playerPresentation} playerParty={playerParty} onrotunda={() => screen='rotunda'} onwashington={() => washingtonGhostOpen = true} onlincoln={() => lincolnGhostOpen = true} onwait={waitForNextPeriod} onspot={(spot) => landmarkCard = spot} ontourist={(name) => { touristVisitorName = name; touristPanelOpen = true; }} />
   {:else if screen === 'whiteHouse'}
-    <WhiteHouse amendments={committeeAmendments} paused={shopOpen || billScrollOpen || notebookOpen || ovalOfficeOpen || overrideFinaleOpen} {playerName} {playerPresentation} {playerSkinTone} {playerParty} {overrideReady} lincolnReady={notes.length >= 127 && !lincolnGhostComplete} onshop={() => shopOpen = true} onbill={() => billScrollOpen = true} onnotebook={() => notebookOpen = true} onreturn={() => screen = 'dc'} onovaloffice={enterOvalOffice} onlincoln={() => { announcement = 'Lincoln Memorial is now available as an optional stop on the D.C. map before you enter the Oval Office.'; screen = 'dc'; }} />
+    <WhiteHouse amendments={committeeAmendments} paused={shopOpen || billScrollOpen || notebookOpen || ovalOfficeOpen || overrideFinaleOpen} {playerName} {playerPresentation} {playerSkinTone} {playerParty} {overrideReady} lincolnReady={notes.length >= 127 && !lincolnGhostComplete} onshop={() => shopOpen = true} onbill={() => billScrollOpen = true} onnotebook={() => notebookOpen = true} fromOval={cameFromOval} onreturn={() => { cameFromOval = false; screen = 'dc'; }} onovaloffice={enterOvalOffice} onlincoln={() => { announcement = 'Lincoln Memorial is now available as an optional stop on the D.C. map before you enter the Oval Office.'; screen = 'dc'; }} />
+  {:else if screen === 'ovalRoom'}
+    <OvalOfficeRoom stage={billBecameLaw ? completionRoute === 'override' ? 'override-law' : 'law' : overrideActive ? 'vetoed' : 'before'} showIntro={!ovalIntroSeen} paused={ovalOfficeOpen || celebrationOpen || overrideOpen || certificateOpen} score={ledgerScore} lines={ledgerLines} steps={ledgerSteps} locked={scoreLocked} {cheated} {playerName} {playerPresentation} {playerSkinTone} {playerParty} onintro={() => { ovalIntroSeen = true; save(); }} onmeeting={meetPresident} onlock={lockScore} onreturn={() => { cameFromOval = true; screen = 'whiteHouse'; }} />
   {:else if screen === 'archive'}
     <ArchiveBasement {playerName} {playerPresentation} {playerSkinTone} {playerParty} recovered={archiveBriefingRecovered} onrecover={recoverArchiveBriefing} onreturn={returnFromArchive} />
   {:else if screen === 'office'}
     <LeadershipOffice recovered={priyaBriefcaseRecovered} onrecover={recoverLucianaBriefcase} onreturn={returnFromOffice} />
      {:else if screen === 'subway'}
-     <SubwayOvertimeMap paused={Boolean(active) || scoutLeaderId !== null || clotureOpen} {playerName} {playerPresentation} {playerSkinTone} {playerParty} {gridlock} completedNodes={rogueNodes} superPacAvailable={inventory.superPac > 0} onnode={openRogueNode} onusesuperpac={useSuperPac} onscout={(id) => { scoutLeaderId = id; }} onreturn={returnFromSubway} />
+     <SubwayOvertimeMap paused={Boolean(active) || scoutLeaderId !== null || rogueNodeOpen !== null || clotureOpen} {playerName} {playerPresentation} {playerSkinTone} {playerParty} {gridlock} completedNodes={rogueNodes} superPacAvailable={inventory.superPac > 0} onnode={(id) => rogueNodeOpen = id} onusesuperpac={useSuperPac} onscout={(id) => { scoutLeaderId = id; }} onreturn={returnFromSubway} />
   {:else if screen === 'senate'}
     <main class="game-shell senate-shell">
       <header class="hud"><div class="brand"><span>CHC</span><div>CAPITOL HILL<strong>CRAWLER</strong></div></div><div class="bill-name"><span>SENATE FLOOR</span><strong>CONNECTED CLASSROOMS ACT</strong></div><div class="hud-actions"><button onclick={() => screen = 'rotunda'}>← ROTUNDA</button><button onclick={() => screen = 'subway'}>♢ CLOAKROOM</button><button onclick={() => { notebookTab = 'vocabulary'; notebookOpen = true; }}>? GUIDE</button><button onclick={() => { notebookTab = 'entries'; notebookOpen = true; }}>▤ NOTEBOOK <b>{notes.length}</b></button></div></header>
       <section class="vote-board"><div><span>{overrideActive ? 'SENATE OVERRIDE' : 'SENATE SUPPORT'}</span><strong>{senateVotes} <small>/ {overrideActive ? 67 : 60}</small></strong></div><div class="meter"><i style:width={`${Math.min(100, Math.round(senateVotes / (overrideActive ? 67 : 60) * 100))}%`}></i><span class="threshold">{overrideActive ? 67 : 60}</span></div><div class="inf"><span>INFLUENCE</span><strong>{influence} INF</strong></div></section>
-      <SenateMap encounters={alignedSenateEncounters} completed={senateCompleted} locked={senateLocked} paused={Boolean(active) || activeHoldId !== null || filibusterOpen || clotureOpen || overrideOpen || overrideFinaleOpen || notebookOpen} {playerName} held={['eleanor-vance', 'corinne-vasquez', 'del-ashworth', 'priya-okafor-lin'].filter((id) => !resolvedHolds.includes(id))} playerSkinTone={playerSkinTone} playerPresentation={playerPresentation} playerParty={playerParty} playerX={senatePlayerX} playerY={senatePlayerY} leadershipOfficeClosed={abbonizioOfficeClosed && !cheated} onmove={(x, y) => { senatePlayerX = x; senatePlayerY = y; }} oninteract={(encounter) => { if(gridlock && !['augustus-kane','lucia-marchetti'].includes(encounter.id)){announcement='Gridlock has stalled regular Senate meetings. Use the Cloakroom and Subway route to break the deadlock.';return;} if(['augustus-kane','lucia-marchetti'].includes(encounter.id)){if(!gridlock){announcement='These extreme leaders become an Overtime option if the Filibuster creates Gridlock. You can still scout them in the Cloakroom and Subway.';return;} screen='subway';return;} if(encounter.id==='eleanor-vance'&&!archiveBriefingRecovered){activeHoldId='eleanor-vance';return;} beginEncounter(encounter); }} onrotunda={() => screen='rotunda'} onarchive={() => screen = 'archive'} onovertime={() => screen='subway'} onprop={(prop) => { if (prop === 'leadership-office') { screen = 'office'; } else if (prop === 'leadership-office-locked') announcement = 'Sen. Abbonizio’s office is locked. The briefcase delivery is complete.'; else if (prop === 'senate-clerk') discoverNotebookEntry("Senate clerk's table"); else if (prop === 'senate-papers') discoverNotebookEntry('Senate floor papers'); else if (prop === 'senate-ledger') discoverNotebookEntry('Senate vote ledger'); else if (prop === 'senate-board-west') discoverNotebookEntry('West Gallery Senate message board'); else if (prop === 'senate-board-east') discoverNotebookEntry('East Gallery Senate message board'); else if (prop === 'senate-staff') announcement = 'A floor staffer points you toward the Senate rules board and reminds you to prepare before a hard conversation.'; else announcement = 'A Senate page shares the day’s schedule and suggests checking the Cloakrooms for staff contacts.'; }} />
+      <SenateMap encounters={alignedSenateEncounters} completed={senateCompleted} locked={senateLocked} paused={Boolean(active) || activeHoldId !== null || filibusterOpen || clotureOpen || overrideOpen || overrideFinaleOpen || notebookOpen || officeDoorNotice} {playerName} held={['eleanor-vance', 'corinne-vasquez', 'del-ashworth', 'priya-okafor-lin'].filter((id) => !resolvedHolds.includes(id))} playerSkinTone={playerSkinTone} playerPresentation={playerPresentation} playerParty={playerParty} playerX={senatePlayerX} playerY={senatePlayerY} leadershipOfficeClosed={(abbonizioOfficeClosed || !abbonizioMet) && !cheated} onmove={(x, y) => { senatePlayerX = x; senatePlayerY = y; }} oninteract={(encounter) => { if(gridlock && !['augustus-kane','lucia-marchetti'].includes(encounter.id)){announcement='Gridlock has stalled regular Senate meetings. Use the Cloakroom and Subway route to break the deadlock.';return;} if(['augustus-kane','lucia-marchetti'].includes(encounter.id)){if(!gridlock){announcement='These extreme leaders become an Overtime option if the Filibuster creates Gridlock. You can still scout them in the Cloakroom and Subway.';return;} screen='subway';return;} if(encounter.id==='eleanor-vance'&&!archiveBriefingRecovered){activeHoldId='eleanor-vance';return;} beginEncounter(encounter); }} onrotunda={() => screen='rotunda'} onarchive={() => screen = 'archive'} onovertime={() => screen='subway'} onprop={(prop) => { if (prop === 'leadership-office') { screen = 'office'; } else if (prop === 'leadership-office-locked') officeDoorNotice = true; else if (prop === 'senate-clerk') discoverNotebookEntry("Senate clerk's table"); else if (prop === 'senate-papers') discoverNotebookEntry('Senate floor papers'); else if (prop === 'senate-ledger') discoverNotebookEntry('Senate vote ledger'); else if (prop === 'senate-board-west') discoverNotebookEntry('West Gallery Senate message board'); else if (prop === 'senate-board-east') discoverNotebookEntry('East Gallery Senate message board'); else if (prop === 'senate-staff') announcement = 'A floor staffer points you toward the Senate rules board and reminds you to prepare before a hard conversation.'; else announcement = 'A Senate page shares the day’s schedule and suggests checking the Cloakrooms for staff contacts.'; }} />
       <footer class="statusbar"><div><span>FILIBUSTER</span><strong class:ready={senateVotes >= 50}>{gridlock ? 'Gridlock · Subway route open' : filibusterResolved ? 'Resolved' : senateVotes >= 50 ? 'Gauntlet ready' : 'Build support to 50'}</strong></div><p>{overrideActive ? `Veto override: ${senateVotes} / 67 Senate votes. Return to the White House when both chambers are ready.` : gridlock ? 'Use the Cloakroom and Subway route to break Gridlock.' : `${senateEncounters.length - senateCompleted.length} Senate leaders remain in this chamber.`}</p>{#if overrideReady}<button class="overtime-button" onclick={returnToOverrideFinale}>WHITE HOUSE</button>{:else}<button class="overtime-button" disabled={!gridlock} onclick={() => screen = 'subway'}>SUBWAY</button>{/if}</footer>
     </main>
   {:else}
     <main class="game-shell">
       <header class="hud">
         <div class="brand"><span>CHC</span><div>CAPITOL HILL<strong>CRAWLER</strong></div></div>
-        <div class="bill-name"><span>H.R. 218</span><strong>CONNECTED SCHOOLS ACT</strong></div>
-          <div class="hud-actions"><button onclick={() => houseContactOpen = true}>☏ LEADERS</button><button onclick={() => billScrollOpen = true}>▧ BILL</button><button onclick={() => { notebookTab = 'vocabulary'; notebookOpen = true; }}>? GUIDE</button><button onclick={() => { notebookTab = 'entries'; notebookOpen = true; }}>▤ NOTEBOOK <b>{notes.length}</b></button><button onclick={() => shopOpen = true}>◈ SHOP</button><button onclick={() => buildMode = true}>BUILD</button><button aria-label="Reset game" onclick={reset}>⚙</button></div>
+        <div class="bill-name"><span>H.R. 218</span><strong>CONNECTED CLASSROOMS ACT</strong></div>
+          <div class="hud-actions"><button onclick={() => houseContactOpen = true}>☏ LEADERS</button><button onclick={() => billScrollOpen = true}>▧ BILL</button><button onclick={() => { notebookTab = 'vocabulary'; notebookOpen = true; }}>? GUIDE</button><button onclick={() => { notebookTab = 'entries'; notebookOpen = true; }}>▤ NOTEBOOK <b>{notes.length}</b></button><button onclick={() => shopOpen = true}>◈ SHOP</button><button class="build" onclick={() => buildMode = true}>BUILD</button><button aria-label="Reset game" onclick={reset}>⚙</button></div>
       </header>
       <section class="vote-board">
         <div><span>{overrideActive ? 'HOUSE OVERRIDE' : 'HOUSE SUPPORT'}</span><strong>{votes} <small>/ {overrideActive ? 290 : requiredVotes}</small></strong>{#if votes >= 290}<em>VETO-PROOF</em>{:else if votes >= requiredVotes}<em>SENATE UNLOCKED</em>{/if}</div>
@@ -921,7 +971,7 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   {#if showBrief && screen === 'game'}
     <div class="modal-backdrop">
       <dialog class="bill-brief" open aria-labelledby="brief-title">
-        <p class="eyebrow">YOUR FIRST BILL</p><h2 id="brief-title">THE CONNECTED<br />SCHOOLS ACT</h2>
+        <p class="eyebrow">YOUR FIRST BILL</p><h2 id="brief-title">THE CONNECTED<br />CLASSROOMS ACT</h2>
         <p>Improve reliable internet access, learning tools, and teacher support for public-school students.</p>
         <div><span>STARTING COALITION</span><strong>0 VOTES</strong></div>
         <div><span>NEEDED TO PASS</span><strong>218 VOTES</strong></div>
@@ -931,32 +981,35 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
     </div>
   {/if}
 
-  {#if active && activeQuestion}{#key activeQuestionId}<EncounterPanel encounter={active} question={activeQuestion} dynamicAnswer={activeDynamicAnswer} paused={representativeLookupOpen} attempt={((activeLevel === 'senate' ? senateAttempts : attempts)[active.id] ?? 0) + 1} {inventory} playerName={playerName} rapport={Math.min(100, (rapportScores[active.id] ?? 50) + activeRapportBonus)} activeTrait={activeTraitFor(active.id)} alternativeTrait={alternativeTraitFor(active.id)} hasRapport={hasRapportPhase(active)} isExtreme={['augustus-kane', 'lucia-marchetti'].includes(active.id)} onrapport={updateRapport} rapportBonus={activeRapportBonus} {resolveDynamicAnswer} onskipdynamic={() => { if (activeQuestionId === 29) representativeLookupOpen = true; }} onuseitem={usePowerUp} oncomplete={resolveEncounter} onclose={() => { active = null; activeQuestionId = null; activeQuestionData = null; activeRapportBonus = 0; requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur()); }} />{/key}{/if}
+  {#if active && activeQuestion}{#key activeQuestionId}<EncounterPanel encounter={active} question={activeQuestion} dynamicAnswer={activeDynamicAnswer} paused={representativeLookupOpen} attempt={((activeLevel === 'senate' ? senateAttempts : attempts)[active.id] ?? 0) + 1} {inventory} playerName={playerName} easy={easyMode} relaxed={afterHours} keepsMeeting={easyMode || overrideActive} {resolveDynamicAnswer} onskipdynamic={() => { if (activeQuestionId === 29) representativeLookupOpen = true; }} onuseitem={usePowerUp} oncomplete={resolveEncounter} onclose={() => { active = null; activeQuestionId = null; activeQuestionData = null; afterHours = false; requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur()); }} />{/key}{/if}
    {#if studyNotice}<aside class="study-toast"><button class="dismiss" aria-label="Dismiss study card" onclick={() => studyNotice = null}>×</button><p>NOTEBOOK STUDY FIND</p><strong>{studyNotice.question}</strong><span>{studyNotice.questionIds && studyNotice.questionIds.length > 1 ? `${studyNotice.questionIds.length} new questions are ready to review.` : 'Open your Notebook to review this question.'}</span><button class="open-notebook" onclick={() => { focusedNotebookEntryIds = studyNotice!.questionIds ?? [studyNotice!.questionId]; studyNotice = null; notebookTab = 'entries'; notebookOpen = true; }}>VIEW STUDY FIND</button><small>Review for {studyNotice.stepsRemaining} more steps</small></aside>{/if}
-  {#if scoutTrainingOpen}<ScoutTraining leaderName="Rep. Priya Anand" oncomplete={() => { scoutTrainingSeen = true; scoutTargetId = 'priya-anand'; scoutTrainingOpen = false; announcement = 'Your scout has prepared you for Rep. Anand. Find more scouts around the Capitol for optional help.'; save(); }} />{/if}
-   {#if committeeAmbushOpen && committeeAmbushQuestionId !== null}<CommitteeAmbush question={civicsQuestionById.get(committeeAmbushQuestionId)!} superPacAvailable={inventory.superPac > 0} onusesuperpac={() => { inventory = { ...inventory, superPac: inventory.superPac - 1 }; announcement = 'Super PAC support secured a stronger Committee hearing.'; save(); }} oncomplete={finishCommitteeAmbush} />{/if}
-   {#if committeeOpen}<CommitteeDungeon questions={committeeQuestionIds.slice(1).map((id) => civicsQuestionById.get(id)!).filter(Boolean)} committeeVotes={houseLedger.committeeVotes} hasPowerUp={inventory.coffee + inventory.memo + inventory.hearingAid > 0} superPacAvailable={inventory.superPac > 0} adaPrepared={committeeEased} rapport={committeeRapport} onstudy={() => discoverNotebookEntry('Committee reference shelf')} onusesuperpac={() => { inventory = { ...inventory, superPac: inventory.superPac - 1 }; save(); }} oncomplete={finishCommittee} />{/if}
-  {#if shopOpen}<RotundaShop {influence} {inventory} filibusterTriggered={senateVotes >= 50 || filibusterResolved} ownedQuestionIds={notebookQuestionIds} onbuyquestion={buyNotebookQuestion} onbuy={buyPowerUp} onclose={() => shopOpen = false} />{/if}
-  {#if billScrollOpen}<BillScroll {committeeStatus} approvedAmendments={committeeAmendments} onclose={() => billScrollOpen = false} />{/if}
+  {#if scoutTrainingOpen}<ScoutTraining oncomplete={() => { scoutTrainingSeen = true; scoutTrainingOpen = false; save(); }} />{/if}
+   {#if committeeAmbushOpen && committeeAmbushQuestionId !== null}<CommitteeAmbush easy={easyMode} question={civicsQuestionById.get(committeeAmbushQuestionId)!} superPacAvailable={inventory.superPac > 0} onusesuperpac={() => { inventory = { ...inventory, superPac: inventory.superPac - 1 }; announcement = 'Super PAC support secured a stronger Committee hearing.'; save(); }} oncomplete={finishCommitteeAmbush} />{/if}
+   {#if committeeOpen}<CommitteeDungeon questions={committeeQuestionIds.slice(1).map((id) => civicsQuestionById.get(id)!).filter(Boolean)} committeeVotes={houseLedger.committeeVotes} hasPowerUp={inventory.coffee + inventory.memo + inventory.hearingAid > 0} superPacAvailable={inventory.superPac > 0} adaPrepared={committeeEased} easy={easyMode} onstudy={() => discoverNotebookEntry('Committee reference shelf')} onusesuperpac={() => { inventory = { ...inventory, superPac: inventory.superPac - 1 }; save(); }} oncomplete={finishCommittee} />{/if}
+  {#if shopOpen}<RotundaShop {influence} {inventory} ownedQuestionIds={notebookQuestionIds} {questionsBought} onbuyquestion={buyNotebookQuestion} onbuy={buyPowerUp} onclose={() => shopOpen = false} />{/if}
+  {#if officeDoorNotice}<OfficeDoorNotice delivered={priyaBriefcaseRecovered} onclose={() => officeDoorNotice = false} />{/if}
+  {#if billScrollOpen}<BillScroll {committeeStatus} approvedAmendments={committeeAmendments} {jurisdictionCode} onclose={() => billScrollOpen = false} />{/if}
   {#if housePassageOpen}<HousePassage {votes} oncontinue={continueToRotunda} />{/if}
-  {#if benTutorialOpen}<BenTutorial playerName={playerName} oncomplete={finishBenTutorial} />{/if}
+  {#if benTutorialOpen}<BenTutorial playerName={playerName} onnotebook={openFirstNotebookEntry} oncomplete={finishBenTutorial} />{/if}
   {#if benReviewOpen}<BenReview {playerName} nextStep={benNextStep} onclose={closeBenReview} />{/if}
   {#if carOwnerOpen}<CarOwner {cheated} oncheat={openEveryDoor} onclose={() => carOwnerOpen = false} />{/if}
   {#if filibusterOpen && !filibusterIntroSeen}<FilibusterIntro oncontinue={() => { filibusterIntroSeen = true; save(); }} />{/if}
-  {#if filibusterOpen && filibusterIntroSeen}<FilibusterGauntlet questions={filibusterQuestionIds.map((id) => civicsQuestionById.get(id)!).filter(Boolean)} oncomplete={finishFilibuster} />{/if}
-  {#if activeHoldId}{@const holdQuestion = civicsQuestionById.get(activeHoldId === 'corinne-vasquez' ? corinneHoldQuestionId ?? 73 : senateQuestionIds().find((id) => !encounteredQuestionIds.includes(id)) ?? 73)!}<SenateHold leaderId={activeHoldId} notebookEntries={notes.length} newEntriesSinceContact={activeHoldId === 'del-ashworth' && delNotebookCountAtContact !== null ? Math.max(0, notebookQuestionIds.length - delNotebookCountAtContact) : 0} {influence} question={holdQuestion} onresolve={resolveHold} onoffice={() => { activeHoldId = null; screen = 'office'; }} onclose={() => activeHoldId = null} />{/if}
+  {#if filibusterOpen && filibusterIntroSeen}<FilibusterGauntlet easy={easyMode} questions={filibusterQuestionIds.map((id) => civicsQuestionById.get(id)!).filter(Boolean)} oncomplete={finishFilibuster} />{/if}
+  {#if activeHoldId}{@const holdQuestion = civicsQuestionById.get(corinneHoldQuestionId ?? senateQuestionBank[0])!}<SenateHold leaderId={activeHoldId} notebookEntries={notes.length} newEntriesSinceContact={activeHoldId === 'del-ashworth' && delNotebookCountAtContact !== null ? Math.max(0, notebookQuestionIds.length - delNotebookCountAtContact) : 0} {influence} question={holdQuestion} onresolve={resolveHold} onoffice={() => { activeHoldId = null; screen = 'office'; }} onclose={() => activeHoldId = null} />{/if}
+  {#if rogueNodeOpen !== null && civicsQuestionById.has(overtimeQuestionIds[rogueNodeOpen - 1])}{@const nodeId = rogueNodeOpen}<RogueQuestion {nodeId} question={civicsQuestionById.get(overtimeQuestionIds[nodeId - 1])!} easy={easyMode} memos={inventory.memo} onmemo={() => usePowerUp('memo')} onanswer={(answer) => answerRogueNode(nodeId, answer)} onclose={() => rogueNodeOpen = null} />{/if}
+  {#if lossOpen && lostChamber}<LossScreen chamber={lostChamber} votes={lostChamber === 'House' ? votes : senateVotes} needed={lostChamber === 'House' ? requiredVotes : 60} onretry={retryCampaign} />{/if}
   {#if clotureOpen}<ClotureTransition oncontinue={openWhiteHouse} />{/if}
   {#if ovalOfficeOpen}<OvalOffice questions={ovalOfficeQuestionIds.map((id) => civicsQuestionById.get(id)!).filter(Boolean)} alignment={presidentAlignment} {inventory} onuseitem={usePowerUp} oncomplete={finishOvalOffice} />{/if}
-  {#if celebrationOpen}<BillCelebration {cheated} playerScore={finalScore} notebookEntries={notes.length} correctAnswerPoints={correctAnswerPoints} {notebookEntryPoints} ovalBonus={ovalOfficeAccuracyBonus} {speedBonus} infBonus={Math.min(3200, influence * 3)} onlock={lockScore} onexplore={continueExploring} />{/if}
+  {#if celebrationOpen}<BillCelebration {cheated} easyPenalty={easyMode ? easyModePenalty : 0} playerScore={finalScore} notebookEntries={notes.length} correctAnswerPoints={correctAnswerPoints} {notebookEntryPoints} ovalBonus={ovalOfficeAccuracyBonus} {speedBonus} infBonus={Math.min(3200, influenceEarned)} onlock={lockScore} onexplore={continueExploring} />{/if}
   {#if overrideOpen}<VetoOverride houseVotes={votes} {senateVotes} onreturn={returnToCongress} />{/if}
   {#if overrideFinaleOpen}<OverrideFinale oncomplete={finishOverride} />{/if}
   {#if profileOpen}<StudentProfile initialCode={jurisdictionCode} initialZip={zip} oncomplete={saveProfile} />{/if}
-  {#if certificateOpen && lastCompletion?.cheated}<CheaterCertificate oncontinue={() => { certificateOpen = false; screen = 'title'; }} />{:else if certificateOpen && lastCompletion}<CompletionCertificate playerName={lastCompletion.playerName} route={lastCompletion.route} houseVotes={lastCompletion.houseVotes} senateVotes={lastCompletion.senateVotes} notebookEntries={lastCompletion.notebookEntries} influence={lastCompletion.influence} score={lastCompletion.score} oncontinue={() => { certificateOpen = false; screen = 'title'; }} />{/if}
+  {#if certificateOpen && lastCompletion?.cheated}<CheaterCertificate oncontinue={() => { certificateOpen = false; screen = 'title'; }} />{:else if certificateOpen && lastCompletion}<CompletionCertificate playerName={lastCompletion.playerName} route={lastCompletion.route} houseVotes={lastCompletion.houseVotes} senateVotes={lastCompletion.senateVotes} notebookEntries={lastCompletion.notebookEntries} influence={lastCompletion.influence} score={lastCompletion.score} easy={lastCompletion.easy} oncontinue={() => { certificateOpen = false; screen = 'title'; }} />{/if}
   {#if characterCreationOpen}<CharacterCreation oncomplete={finishCharacterCreation} />{/if}
   {#if representativeLookupOpen}<RepresentativeLookup jurisdictionName={jurisdictionByCode(jurisdictionCode)?.name ?? 'your state'} initialZip={zip} districtCount={zipDistricts?.length ?? 0} onskip={skipRepresentativeQuestion} onsave={saveZip} onclose={() => representativeLookupOpen = false} />{/if}
   {#if assetCreditsOpen}<AssetCredits onclose={() => assetCreditsOpen = false} />{/if}
   {#if houseContactOpen}<div class="modal-backdrop"><dialog class="leader-contact-panel" open aria-labelledby="leader-contact-title"><button class="close" aria-label="Close leader directory" onclick={() => houseContactOpen = false}>×</button><p class="eyebrow">HOUSE CONTACT LIST</p><h2 id="leader-contact-title">AVAILABLE LEADERS</h2><p>Select a leader to begin an encounter directly. This is a reliable alternative while the map interaction layer is being refined.</p><div class="leader-contact-list">{#each houseEncounters.filter((encounter) => !completed.includes(encounter.id) && !locked.includes(encounter.id)) as encounter}<button onclick={() => startHouseEncounter(encounter)}><b>{encounter.name}</b><span>{encounter.affiliation} · {encounter.votes} votes</span></button>{/each}</div></dialog></div>{/if}
-   {#if mapRoom}{@const roomScoutTargets = { 'west-caucus': ['priya-anand', 'robin-yates'], 'east-caucus': ['selena-marsh', 'diane-okafor'], 'west-cloakroom': ['hank-delgado', 'gus-whitfield'], 'east-cloakroom': ['naomi-cho', 'cyrus-boone'] } as const}{@const targetIds = roomScoutTargets[mapRoom.roomId]}<MapRoom {...mapRoom} discovered={Object.values(notebookSources).includes(mapRoom.source)} scoutAvailable={targetIds.every((id) => houseScoutTargets.includes(id))} scoutTargets={targetIds} playerSkinTone={playerSkinTone} playerPresentation={playerPresentation} playerParty={playerParty} ondiscover={discoverNotebookEntry} onnotebook={() => { notebookTab = 'entries'; notebookOpen = true; }} onscout={() => { const newTargets = targetIds.filter((id) => !houseScoutTargets.includes(id)); if (newTargets.length) { houseScoutTargets = [...houseScoutTargets, ...newTargets]; announcement = `Scout intel logged for ${newTargets.map((id) => houseEncounters.find((encounter) => encounter.id === id)?.name).join(' and ')}. Use the aide’s advice in their Rapport conversations.`; save(); } }} onreturn={() => returnFromHouseRoom(mapRoom!.roomId)} />{/if}
+   {#if mapRoom}<MapRoom {...mapRoom} discovered={Object.values(notebookSources).includes(mapRoom.source)} playerSkinTone={playerSkinTone} playerPresentation={playerPresentation} playerParty={playerParty} ondiscover={discoverNotebookEntry} onnotebook={() => { notebookTab = 'entries'; notebookOpen = true; }} onreturn={() => returnFromHouseRoom(mapRoom!.roomId)} />{/if}
   {#if scoutLeaderId}<ScoutLeader leaderId={scoutLeaderId} oncomplete={finishScouting} onclose={() => scoutLeaderId = null} />{/if}
    {#if landmarkCard}<LandmarkCard landmark={landmarkCard} onclose={() => landmarkCard = null} oncontinue={() => { const spot = landmarkCard; landmarkCard = null; if(spot==='capitol'){screen='rotunda';} else if(spot==='white-house'){if(whiteHouseOpen)screen='whiteHouse';else announcement='The White House opens after Congress passes the bill.';} else if(spot==='monument'){if((Math.floor(minutes/60)%24>=20||Math.floor(minutes/60)%24<6)&&notes.length>=100&&(encounteredQuestionIds.includes(37)||notebookQuestionIds.includes(37)))washingtonGhostOpen=true;else discoverNotebookEntry('Washington Monument tourist board');} else if(spot==='reflecting'){discoverNotebookEntry('Reflecting Pool visitor guide');} else if(spot==='lincoln'){discoverNotebookEntry('Lincoln Memorial visitor guide');} else if(spot==='smithsonian'){discoverNotebookEntry('Smithsonian museum guide');} else if(spot==='library'){hearGhostWhisper('washington');} else if(spot==='court'){hearGhostWhisper('lincoln');} else if(spot==='duncan'){meetDuncan();} else if(spot==='tourists'){announcement='Walk up to any visitor with an exclamation point to begin a one-on-one conversation.';} else if(spot==='cafe'||spot==='press'){if(Math.floor(minutes/60)%24>=20||Math.floor(minutes/60)%24<6)nightAlternatesOpen=true;else announcement='Visitors nearby each have their own D.C. story to share.';} }} />{/if}
    {#if touristPanelOpen && touristVisitorName}<TouristEncounters visitorName={touristVisitorName} claimed={touristClaims} onclaim={claimTouristPack} onclose={() => { touristPanelOpen = false; touristVisitorName = ''; }} />{/if}
@@ -964,5 +1017,6 @@ import { applyHouseVoteLedger, encounterModeFor, encounters, generateHouseVoteLe
   {#if washingtonGhostOpen}<WashingtonGhost hasPriorKnowledge={encounteredQuestionIds.includes(37) || notebookQuestionIds.includes(37)} oncomplete={finishWashingtonGhost} onclose={() => washingtonGhostOpen = false} />{/if}
   {#if lincolnGhostOpen}<LincolnGhost oncomplete={finishLincolnGhost} />{/if}
    {#if notebookOpen}<Notebook entries={notes} initialTab={notebookTab} focusEntryIds={focusedNotebookEntryIds} {seenVocabulary} {vocabularyEasterEggSeen} onviewvocabulary={viewVocabulary} onclose={() => { notebookOpen = false; focusedNotebookEntryIds = []; }} />{/if}
-  <div class="sr-only" aria-live="polite">{announcement}</div>
+  <MusicToggle />
+  <div class="sr-only" aria-live="polite">{#key announcement}{#if announcement}<span>{announcement}</span>{/if}{/key}</div>
 {/if}

@@ -1,15 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import NewspaperClipping from './NewspaperClipping.svelte';
   import RotundaDetails from './RotundaDetails.svelte';
   import WalkMap from './WalkMap.svelte';
   import { facingFor, type Cell, type Person, type Point } from './floor-plan';
   import { benHome, rotundaDoors, rotundaPlan, rotundaStart, rotundaWalkers } from './rotunda-map';
 
-  let { paused = false, housePassed, tutorialComplete, playerName, playerPresentation, playerSkinTone, playerParty, onhouse, onsenate, onshop, onbill, onnotebook, onguide, onprofile, ondc, ondiscover, onben }: { paused?: boolean; housePassed: boolean; tutorialComplete: boolean; playerName: string; playerPresentation: 'female' | 'male'; playerSkinTone: string; playerParty: 'D' | 'R'; onhouse: () => void; onsenate: () => void; onshop: () => void; onbill: () => void; onnotebook: () => void; onguide: () => void; onprofile: () => void; ondc: () => void; ondiscover: () => void; onben: () => void } = $props();
+  let { paused = false, housePassed, tutorialComplete, billChosen, jurisdictionCode, playerName, playerPresentation, playerSkinTone, playerParty, onhouse, onsenate, onshop, onbill, onnotebook, onguide, onprofile, ondc, ondiscover, onben, onchoosebill }: { paused?: boolean; housePassed: boolean; tutorialComplete: boolean; billChosen: boolean; jurisdictionCode: string; playerName: string; playerPresentation: 'female' | 'male'; playerSkinTone: string; playerParty: 'D' | 'R'; onhouse: () => void; onsenate: () => void; onshop: () => void; onbill: () => void; onnotebook: () => void; onguide: () => void; onprofile: () => void; ondc: () => void; ondiscover: () => void; onben: () => void; onchoosebill: () => void } = $props();
 
   let player = $state<Cell>({ ...rotundaStart });
   let stepsTaken = 0;
-  let introStage = $state<'none' | 'house-doors' | 'approaching' | 'ready' | 'departing'>('none');
+  let introStage = $state<'none' | 'house-doors' | 'approaching' | 'ready' | 'departing' | 'whoosh' | 'clipping'>('none');
   let benWalk = $state.raw<Cell[]>([benHome]);
   let benStep = $state(0);
   let benTimer = 0;
@@ -42,8 +43,25 @@
     window.clearInterval(benTimer);
     benTimer = window.setInterval(() => {
       if (benStep < path.length - 1) benStep += 1;
-      else { window.clearInterval(benTimer); introStage = next; }
-    }, 150);
+      else {
+        window.clearInterval(benTimer);
+        introStage = next;
+        if (next === 'none' && !billChosen) whooshToBill();
+      }
+    }, stage === 'departing' ? 90 : 150);
+  }
+  // Once Ben leaves, the game takes the controls and sweeps the player to the Bill Scroll.
+  function whooshToBill() {
+    introStage = 'whoosh';
+    const { left, bottom } = prop('bill').solid!;
+    const beside = [{ col: left, row: bottom + 1 }, { col: left - 1, row: bottom }, { col: left + 1, row: bottom }].find((cell) => rotundaPlan.isOpen(cell.col, cell.row));
+    const path = beside ? rotundaPlan.path(player, beside) : [];
+    let step = 0;
+    window.clearInterval(benTimer);
+    benTimer = window.setInterval(() => {
+      if (step < path.length) player = path[step++];
+      else { window.clearInterval(benTimer); introStage = 'clipping'; }
+    }, 60);
   }
   function countStep() {
     stepsTaken += 1;
@@ -55,7 +73,10 @@
   $effect(() => {
     if (tutorialComplete && introStage === 'ready') walkBen([benCell, ...rotundaPlan.path(benCell, benHome)], 'departing', 'none');
   });
-  onMount(() => () => window.clearInterval(benTimer));
+  onMount(() => {
+    if (tutorialComplete && !billChosen) whooshToBill();
+    return () => window.clearInterval(benTimer);
+  });
 </script>
 
 {#snippet details()}<RotundaDetails />{/snippet}
@@ -65,7 +86,9 @@
   <WalkMap label="Capitol Rotunda map" plan={rotundaPlan} {details} walkers={rotundaWalkers} bind:player points={introStage === 'none' ? points : []} {people} {playerName} {playerPresentation} {playerSkinTone} {playerParty}
     paused={paused || notice !== null} canWalk={introStage === 'none'} focus={introStage === 'house-doors' || introStage === 'approaching' ? benCell : undefined} onstep={countStep} />
   <p class="rotunda-asset-note">Character and interior art: Modern Interiors by LimeZu.</p>
-  <div class="rotunda-station-list"><button onclick={onnotebook}>NOTEBOOK</button><button onclick={onprofile}>PROFILE</button>{#each stations as s}<button class:locked={s.locked} disabled={s.locked} onclick={() => !s.locked && s.run()}>{s.label}{#if s.locked}<span>218 VOTES REQUIRED</span>{/if}</button>{/each}</div>
+  <div class="rotunda-station-list"><button disabled={introStage !== 'none'} onclick={onnotebook}>NOTEBOOK</button><button disabled={introStage !== 'none'} onclick={onprofile}>PROFILE</button>{#each stations as s}<button class:locked={s.locked} disabled={s.locked || introStage !== 'none'} onclick={() => !s.locked && s.run()}>{s.label}{#if s.locked}<span>218 VOTES REQUIRED</span>{/if}</button>{/each}</div>
+  {#if introStage === 'whoosh'}<div class="whoosh" aria-hidden="true"><b>WHOOSH!</b></div>{/if}
+  {#if introStage === 'clipping'}<NewspaperClipping {jurisdictionCode} onyes={() => { introStage = 'none'; onchoosebill(); }} />{/if}
   {#if notice}
     <div class="modal-backdrop"><dialog class="rotunda-notice" open aria-labelledby="rotunda-notice-title">
       <button class="close" aria-label="Close" onclick={() => notice = null}>×</button>
@@ -82,3 +105,10 @@
     </dialog></div>
   {/if}
 </main>
+
+<style>
+  .whoosh { position: fixed; inset: 0; z-index: 50; display: grid; place-items: start center; padding-top: 24vh; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 34px, rgba(255, 250, 225, .32) 34px 37px, transparent 37px 71px); animation: rush .22s linear infinite; }
+  .whoosh b { color: #f8e8b8; font: 700 3.4rem 'Pixelify Sans', sans-serif; text-shadow: 4px 4px 0 #38291d; }
+  @keyframes rush { to { background-position-y: 71px; } }
+  @media (prefers-reduced-motion: reduce) { .whoosh { background: none; animation: none; } }
+</style>

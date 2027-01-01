@@ -12,6 +12,6 @@
 <div class="modal-backdrop"><dialog class="alternate-panel" open aria-labelledby="alternate-title">
   <button class="close" aria-label="Close night encounters" onclick={onclose}>×</button>
   <p class="eyebrow">D.C. AT NIGHT</p><h2 id="alternate-title">AFTER-HOURS CONVERSATIONS</h2>
-  <p>These relaxed meetings begin with a +10 Rapport context bonus. Each Representative still uses the normal House question and retry rules.</p>
+  <p>Nobody is rushing after hours, so these meetings have no clock. Each Representative still asks a civics question from the House.</p>
   <div class="alternate-list">{#each alternates as alternate}<button disabled={completed.includes(alternate.id)} onclick={() => onselect(alternate.id)}><b>{alternate.name}</b><span>{alternate.location}</span><p>{completed.includes(alternate.id) ? 'Support already secured' : alternate.detail}</p></button>{/each}</div>
 </dialog></div>

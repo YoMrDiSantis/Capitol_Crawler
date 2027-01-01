@@ -1,16 +1,30 @@
 <script lang="ts">
+  import ClippingArticle from './ClippingArticle.svelte';
   import { committeeMembers } from './committee-members';
 
-  let { committeeStatus, approvedAmendments, onclose }: {
+  let { committeeStatus, approvedAmendments, jurisdictionCode, onclose }: {
     committeeStatus: string;
     approvedAmendments: string[];
+    jurisdictionCode: string;
     onclose: () => void;
   } = $props();
+
+  // Page 1 is the newspaper story that started the bill. Page 2 is the bill itself.
+  let page = $state<1 | 2>(1);
+  let scroll: HTMLDialogElement;
+  function turnPage() {
+    page = page === 1 ? 2 : 1;
+    scroll.scrollTop = 0;
+  }
 </script>
 
 <div class="modal-backdrop">
-  <dialog class="bill-scroll" open aria-labelledby="bill-scroll-title">
+  <dialog class="bill-scroll" open aria-labelledby="bill-scroll-title" bind:this={scroll}>
     <button class="close" aria-label="Close bill scroll" onclick={onclose}>×</button>
+    {#if page === 1}
+    <p class="eyebrow" id="bill-scroll-title">H.R. 218 · WHERE THIS BILL BEGAN</p>
+    <ClippingArticle {jurisdictionCode} />
+    {:else}
     <p class="eyebrow">H.R. 218 · LIVING BILL SCROLL</p>
     <h2 id="bill-scroll-title">CONNECTED CLASSROOMS ACT</h2>
     <p class="bill-intro">A fictional education bill to help public schools improve reliable internet access, learning tools, and teacher support.</p>
@@ -42,5 +56,12 @@
       {/if}
     </section>
     <p class="source">Committee details are fictional educational content. They make the bill easier to understand but do not change civics-answer correctness or NPC vote values.</p>
+    {/if}
+    <footer class="pages"><span>PAGE {page} OF 2</span><button class="primary" onclick={turnPage}>{page === 1 ? 'READ THE BILL →' : '← NEWSPAPER CLIPPING'}</button></footer>
   </dialog>
 </div>
+
+<style>
+  .pages { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; font: 700 .72rem 'Chivo Mono', monospace; }
+  .pages button { margin: 0; }
+</style>

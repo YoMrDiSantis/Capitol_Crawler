@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { worldHeight, worldWidth, type Encounter } from './game';
+  import { houseStart, worldHeight, worldWidth, type Encounter } from './game';
   import HouseCrowd from './HouseCrowd.svelte';
   import Npc from './Npc.svelte';
   import Player from './Player.svelte';
@@ -95,6 +95,10 @@
       .filter(({ distance }) => distance <= tileSize * 1.5)
       .sort((left, right) => left.distance - right.distance)[0]?.encounter
   );
+  // Points a new Representative to Wren until that first conversation is finished.
+  let guide = $derived(gridEncounters.find((encounter) => encounter.id === 'wren-castellano' && !completed.includes(encounter.id) && !locked.includes(encounter.id)));
+  let guideSteps = $derived(guide ? Math.round(Math.hypot(guide.x - gridPlayerX, guide.y - gridPlayerY) / tileSize) : 0);
+  let guideAngle = $derived(guide ? Math.atan2(guide.y - gridPlayerY, guide.x - gridPlayerX) * 180 / Math.PI : 0);
   const mapZones = [
     { id: 'west-caucus', x: 1152, y: 528, label: 'ENTER DEMOCRATIC CAUCUS' },
     { id: 'east-caucus', x: 7968, y: 528, label: 'ENTER REPUBLICAN CAUCUS' },
@@ -293,12 +297,6 @@
     if (!paused && !interactionBlocked && !completed.includes(encounter.id) && !locked.includes(encounter.id)) oninteract(encounter);
   }
 
-  function beginDirection(event: PointerEvent, x: number, y: number) {
-    if (paused) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    setDirection(x, y);
-  }
-
   onMount(() => {
     const keydown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -335,7 +333,7 @@
   $effect(() => {
     // A saved position from an older map can land inside a wall; return it to the chamber.
     // Furniture is not checked, so placing a prop in Map Builder does not move the character.
-    if (!isHouseTileWalkable(gridPlayerX / tileSize, gridPlayerY / tileSize)) onmove(4560, 1056);
+    if (!isHouseTileWalkable(gridPlayerX / tileSize, gridPlayerY / tileSize)) onmove(houseStart.x, houseStart.y);
     else if (playerX !== gridPlayerX || playerY !== gridPlayerY) onmove(gridPlayerX, gridPlayerY);
   });
 
@@ -376,7 +374,11 @@
       <Npc {encounter} completed={completed.includes(encounter.id)} locked={locked.includes(encounter.id)} onHold={held.includes(encounter.id)} nearby={!interactionBlocked && nearby?.id === encounter.id} {paused} oninteract={interactWith} />
     {/each}
     <Player x={gridPlayerX} y={gridPlayerY} skinTone={playerSkinTone} presentation={playerPresentation} party={playerParty} />
-    {#if nearbyZone && !nearby && !interactionBlocked}<div class="zone-prompt">E · {nearbyZone.label}</div>{/if}
+    {#if guide}
+      <div class="start-here" style={`left:${guide.x}px;top:${guide.y}px`} aria-hidden="true"><b>START HERE</b></div>
+      {#if guideSteps > 6 && !nearby && !nearbyZone}<div class="guide-arrow" style={`left:${gridPlayerX}px;top:${gridPlayerY - 92}px`}><i style={`transform:rotate(${guideAngle}deg)`} aria-hidden="true">➤</i>FIND WREN · {guideSteps} STEPS</div>{/if}
+    {/if}
+    {#if nearbyZone && !nearby && !interactionBlocked}<button class="zone-prompt" tabindex="-1" onclick={interact}>E · {nearbyZone.label}</button>{/if}
   </div>
 </div>
 
@@ -399,13 +401,13 @@
 </aside>{/if}
 
 <div class="map-accessibility-controls">
-  <button onclick={() => { releaseDialogFocus(); onmove(4560, 1056); }}>RESET TO CHAMBER</button>
+  <button onclick={() => { releaseDialogFocus(); onmove(houseStart.x, houseStart.y); }}>RESET TO CHAMBER</button>
   <button disabled={interactionBlocked || (!nearby && !nearbyZone)} onclick={() => { releaseDialogFocus(); interact(); }}>{nearbyZone && !nearby ? nearbyZone.label : 'INTERACT NEAREST'}</button>
   <button onclick={() => nudge(0, -1)}>UP</button><button onclick={() => nudge(0, 1)}>DOWN</button><button onclick={() => nudge(-1, 0)}>LEFT</button><button onclick={() => nudge(1, 0)}>RIGHT</button>
 </div>
 
-<div class="house-controls" aria-label="House map controls">
-  <button onclick={() => nudge(-1, 0)}>◀</button><button onclick={() => nudge(0, -1)}>▲</button><button onclick={interact}>E</button><button onclick={() => nudge(0, 1)}>▼</button><button onclick={() => nudge(1, 0)}>▶</button>
+<div class="corner-map-controls" aria-label="House map controls">
+  <button aria-label="Move up" onclick={() => nudge(0, -1)}>▲</button><button aria-label="Move left" onclick={() => nudge(-1, 0)}>◀</button><button class="interact" aria-label="Interact" onclick={interact}>E</button><button aria-label="Move right" onclick={() => nudge(1, 0)}>▶</button><button aria-label="Move down" onclick={() => nudge(0, 1)}>▼</button>
 </div>
 
 <details class="leader-directory">
@@ -413,11 +415,11 @@
   <div>{#each encounters.filter((encounter) => !completed.includes(encounter.id) && !locked.includes(encounter.id)) as encounter}<button onclick={() => interactWith(encounter)}>{encounter.name}</button>{/each}</div>
 </details>
 
-<div class="mobile-controls" aria-label="Movement controls">
-  <button aria-label="Walk left" onpointerdown={(event) => beginDirection(event, -1, 0)} onpointerup={() => setDirection(0, 0)} onpointercancel={() => setDirection(0, 0)} onlostpointercapture={() => setDirection(0, 0)}>◀</button>
-  <button aria-label="Walk up" onpointerdown={(event) => beginDirection(event, 0, -1)} onpointerup={() => setDirection(0, 0)} onpointercancel={() => setDirection(0, 0)} onlostpointercapture={() => setDirection(0, 0)}>▲</button>
-  <button class="talk" disabled={interactionBlocked || (!nearby && !nearbyZone) || completed.includes(nearby?.id ?? '') || locked.includes(nearby?.id ?? '')} onclick={interact}>{nearbyZone && !nearby ? 'ENTER' : 'TALK'}</button>
-  <button aria-label="Walk down" onpointerdown={(event) => beginDirection(event, 0, 1)} onpointerup={() => setDirection(0, 0)} onpointercancel={() => setDirection(0, 0)} onlostpointercapture={() => setDirection(0, 0)}>▼</button>
-  <button aria-label="Walk right" onpointerdown={(event) => beginDirection(event, 1, 0)} onpointerup={() => setDirection(0, 0)} onpointercancel={() => setDirection(0, 0)} onlostpointercapture={() => setDirection(0, 0)}>▶</button>
-  <button class="unstick" onclick={() => onmove(4560, 1056)}>RESET</button>
-</div>
+<style>
+  .start-here { position: absolute; z-index: 8; width: 132px; height: 132px; transform: translate(-50%, -50%); border: 5px solid #f1ca69; border-radius: 50%; background: rgba(241, 202, 105, .28); pointer-events: none; animation: start-glow 1.4s ease-in-out infinite; }
+  .start-here b { position: absolute; left: 50%; bottom: -46px; padding: 6px 10px; transform: translateX(-50%); color: #17233a; border: 3px solid #fff0c8; background: #f1ca69; font: 800 .95rem 'Pixelify Sans', sans-serif; white-space: nowrap; }
+  .guide-arrow { position: absolute; z-index: 11; display: flex; align-items: center; gap: 8px; padding: 6px 10px; transform: translate(-50%, -50%); color: #17233a; border: 3px solid #fff0c8; background: #f1ca69; font: 800 .8rem 'Pixelify Sans', sans-serif; white-space: nowrap; pointer-events: none; }
+  .guide-arrow i { font-style: normal; font-size: 1.2rem; line-height: 1; }
+  @keyframes start-glow { 50% { box-shadow: 0 0 0 12px rgba(241, 202, 105, .25); } }
+  @media (prefers-reduced-motion: reduce) { .start-here { animation: none; } }
+</style>

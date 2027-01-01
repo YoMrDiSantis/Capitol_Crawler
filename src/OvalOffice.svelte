@@ -10,7 +10,7 @@
     onuseitem: (item: PowerUpId) => boolean; oncomplete: (passed: boolean, correct: number, asked: number) => void;
   } = $props();
 
-  let stage = $state<'intro' | 'arrival' | 'question' | 'feedback'>('intro');
+  let stage = $state<'arrival' | 'question' | 'feedback'>('arrival');
   let index = $state(0);
   let correct = $state(0);
   let answer = $state('');
@@ -31,7 +31,6 @@
       stopTimer(); timer = setInterval(() => { if (!coffeePaused) { seconds -= 1; if (seconds <= 0) { stopTimer(); lastCorrect = false; stage = 'feedback'; } } }, 1000);
     }
   }
-  function beginArrival() { stage = 'arrival'; }
   function displayPrompt() {
     return question.prompt
       .replace(/^Name (two|three|five) /i, 'Name one ')
@@ -58,13 +57,8 @@
 </script>
 
 <div class="modal-backdrop"><dialog class="oval-panel" open aria-labelledby="oval-title">
-   <header><Portrait character="president" initials="AD" mood={alignment === 'ally' ? 'pleased' : stage === 'intro' || stage === 'arrival' ? 'thoughtful' : 'concerned'} /><div><p>OVAL OFFICE · PRESIDENT ANTHONY J. DISANTIS</p><h2 id="oval-title">{stage === 'intro' ? 'ARRIVING AT THE OVAL OFFICE' : stage === 'arrival' ? 'THE FINAL MEETING' : alignment === 'ally' ? 'OVAL OFFICE POP QUIZ' : 'THE PRESIDENTIAL INTERVIEW'}</h2></div><Portrait character="sutton" initials="SD" mood={stage === 'feedback' && lastCorrect ? 'pleased' : 'neutral'} /></header>
-   {#if stage === 'intro'}
-     <section class="oval-intro">
-       <video autoplay muted playsinline controls onended={beginArrival} aria-label="Introduction to the Oval Office"><source src="/assets/video/intro-to-oval-office.mp4" type="video/mp4" />Your browser cannot play this introduction video.</video>
-       <button class="text-button" onclick={beginArrival}>SKIP INTRODUCTION</button>
-     </section>
-   {:else if stage === 'arrival'}
+   <header><Portrait character="president" initials="AD" mood={alignment === 'ally' ? 'pleased' : stage === 'arrival' ? 'thoughtful' : 'concerned'} /><div><p>OVAL OFFICE · PRESIDENT ANTHONY J. DISANTIS</p><h2 id="oval-title">{stage === 'arrival' ? 'THE FINAL MEETING' : alignment === 'ally' ? 'OVAL OFFICE POP QUIZ' : 'THE PRESIDENTIAL INTERVIEW'}</h2></div><Portrait character="sutton" initials="SD" mood={stage === 'feedback' && lastCorrect ? 'pleased' : 'neutral'} /></header>
+   {#if stage === 'arrival'}
      <section class="oval-copy"><img class="oval-encounter-frame" src="/assets/final-scenes/president-disantis-and-sutton.png" alt="President DiSantis and Sutton meet in the Oval Office." /><p>{alignment === 'ally' ? 'President DiSantis grins and adjusts his colorful tie. “Representative, I like where this bill is headed. Let us make sure your civics briefing is just as strong. Twelve good answers and this pen gets useful.”' : 'President DiSantis closes the bill folder, thoughtful but unconvinced. “I am not sold yet. A Representative who can think clearly under pressure deserves a fair hearing. Six answers. Thirty seconds each.”'}</p><p class="sutton-line">Sutton whispers, “He asks lots of questions when he is excited. You have got this.”</p></section>
     <button class="primary" onclick={startQuestion}>BEGIN MEETING →</button>
   {:else if stage === 'question'}

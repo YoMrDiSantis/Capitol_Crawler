@@ -20,6 +20,11 @@
     {/each}
     {#if returnLabel}<button class="room-return" onclick={onreturn}>{returnLabel}</button>{/if}
   </section>
+  <!-- The picture is small on a phone, so every spot in it also gets a full-size button there. -->
+  <div class="phone-spots">
+    {#each hotspots as spot (spot.id)}<button class:done={spot.done} disabled={spot.disabled} onclick={spot.run}>{spot.done ? '✓ ' : ''}{spot.label}</button>{/each}
+    {#if returnLabel}<button class="leave" onclick={onreturn}>{returnLabel}</button>{/if}
+  </div>
   {@render children?.()}
 </main>
 
@@ -37,4 +42,13 @@
   .spot.done span { background: #4d6b3c; }
   .spot:disabled:not(.done) span { opacity: .6; }
   .scene .room-return { font-size: clamp(.42rem, 1.2cqw, .66rem); }
+  .phone-spots { display: none; }
+  @media (max-width: 700px) {
+    .spot span, .scene .room-return { display: none; }
+    .phone-spots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+    .phone-spots button { min-height: 48px; padding: 8px; color: #f6e6bc; border: 3px solid #3a2a1e; background: #345e5b; font: 700 .72rem/1.25 'Pixelify Sans', sans-serif; letter-spacing: .03em; }
+    .phone-spots .done { background: #4d6b3c; }
+    .phone-spots button:disabled:not(.done) { opacity: .6; }
+    .phone-spots .leave { grid-column: 1 / -1; background: #6a4930; }
+  }
 </style>

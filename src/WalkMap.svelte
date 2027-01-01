@@ -3,7 +3,7 @@
   import PlanFloor from './PlanFloor.svelte';
   import { facingFor, facingSteps, tile, tilesFrom, type Cell, type Person, type Plan, type Point, type Walker } from './floor-plan';
 
-  let { plan, label, player = $bindable(), points, people = [], walkers = [], details, playerName = '', playerPresentation, playerSkinTone, playerParty, paused = false, canWalk = true, focus, onstep }: {
+  let { plan, label, player = $bindable(), points, people: cast = [], walkers = [], details, playerName = '', playerPresentation, playerSkinTone, playerParty, paused = false, canWalk = true, focus, onstep }: {
     plan: Plan;
     label: string;
     player: Cell;
@@ -31,6 +31,29 @@
   let walkerStep = $state(0);
   let viewWidth = $state(1000);
   let viewHeight = $state(720);
+
+  // Where each wandering person is on their route. They begin at its last tile, which is their first stop.
+  let strolled = $state<Record<string, { at: number; facing: number; walking: boolean }>>({});
+  const people = $derived<Person[]>(cast.map((person) => {
+    if (!person.route) return person;
+    const spot = strolled[person.id];
+    return { ...person, cell: person.route[spot?.at ?? person.route.length - 1], facing: spot?.facing ?? 0, walking: spot?.walking ?? false };
+  }));
+  function stroll() {
+    for (const person of people) {
+      if (!person.route) continue;
+      const at = strolled[person.id]?.at ?? person.route.length - 1;
+      const next = person.route[(at + 1) % person.route.length];
+      const meeting = tilesFrom(person.cell, player.col, player.row) <= 1;
+      const taken = [player, ...people.filter((other) => other.id !== person.id).map((other) => other.cell)].some((cell) => cell.col === next.col && cell.row === next.row);
+      const moves = !meeting && !taken && (next.col !== person.cell.col || next.row !== person.cell.row);
+      strolled[person.id] = {
+        at: meeting || taken ? at : (at + 1) % person.route.length,
+        facing: meeting ? facingFor(person.cell, player) : moves ? facingFor(person.cell, next) : person.facing ?? 0,
+        walking: moves
+      };
+    }
+  }
 
   const usable = $derived<Point[]>([
     ...points,
@@ -82,9 +105,9 @@
       if (moves[event.key]) { event.preventDefault(); nudge(...moves[event.key]); }
       else if (['e', 'E', 'Enter'].includes(event.key)) { event.preventDefault(); interact(); }
     };
-    const stroll = window.setInterval(() => { if (!paused) walkerStep += 1; }, 700);
+    const clock = window.setInterval(() => { if (!paused) { walkerStep += 1; stroll(); } }, 700);
     window.addEventListener('keydown', keydown);
-    return () => { window.clearInterval(stroll); window.removeEventListener('keydown', keydown); };
+    return () => { window.clearInterval(clock); window.removeEventListener('keydown', keydown); };
   });
 </script>
 
@@ -101,15 +124,15 @@
       <div class="figure stroller" class:walking={walker.moving} aria-hidden="true" style={figure(walker.cell, walker.facing, walker.sprite)}><i></i></div>
     {/each}
     {#each people as person (person.id)}
-      <button class="figure person" class:walking={person.walking} class:nearby={nearby?.id === person.id} disabled={person.disabled || paused} style={figure(person.cell, person.facing ?? 0, person.sprite)} aria-label={`Talk to ${person.name}`} onclick={person.run}>
+      <button class="figure person" class:roams={person.route} class:walking={person.walking && !(person.route && paused)} class:nearby={nearby?.id === person.id} disabled={person.disabled || paused} style={figure(person.cell, person.facing ?? 0, person.sprite)} aria-label={`Talk to ${person.name}`} onclick={person.run}>
         <i aria-hidden="true"></i>{#if person.mark}<em aria-hidden="true">{person.mark}</em>{/if}
       </button>
     {/each}
     <div class="figure player" style={figure(player, facing, playerSprite, steps % 4)}><i aria-hidden="true"></i></div>
-    {#each people as person (person.id)}<b class="name" class:near={nearby?.id === person.id} style={`left:${person.cell.col * tile}px;top:${person.cell.row * tile + 27}px`}>{person.name}</b>{/each}
+    {#each people as person (person.id)}<b class="name" class:roams={person.route} class:near={nearby?.id === person.id} style={`left:${person.cell.col * tile}px;top:${person.cell.row * tile + 27}px`}>{person.name}</b>{/each}
     <b class="name own" style={`left:${player.col * tile}px;top:${player.row * tile + 27}px`}>REP. {playerName}</b>
   </div>
-  {#if nearby}<div class="rotunda-prompt">{nearby.locked ? nearby.lockedPrompt ?? nearby.label : `E · ${nearby.label}`}</div>{/if}
+  {#if nearby}<button class="rotunda-prompt" tabindex="-1" onclick={interact}>{nearby.locked ? nearby.lockedPrompt ?? nearby.label : `E · ${nearby.label}`}</button>{/if}
 </section>
 <div class="corner-map-controls"><button aria-label="Move up" onclick={() => nudge(0, -1)}>▲</button><button aria-label="Move left" onclick={() => nudge(-1, 0)}>◀</button><button class="interact" aria-label="Interact" onclick={interact}>E</button><button aria-label="Move right" onclick={() => nudge(1, 0)}>▶</button><button aria-label="Move down" onclick={() => nudge(0, 1)}>▼</button></div>
 
@@ -132,9 +155,10 @@
   .figure em { position: absolute; left: 13px; top: -58px; display: grid; place-items: center; width: 24px; height: 24px; color: #38291d; border: 3px solid #fff0c8; border-radius: 50%; background: #e8b956; box-shadow: 0 2px 0 rgba(27, 48, 48, .4); font: 800 .68rem 'Chivo Mono', monospace; }
   .stroller { transition: left .7s linear, top .7s linear; }
   .person { transition: left .15s linear, top .15s linear; cursor: pointer; }
+  .roams { transition: left .7s linear, top .7s linear; }
   .person:disabled { opacity: 1; cursor: default; }
   .person.nearby i { filter: drop-shadow(0 0 6px #f0c969); }
   .walking i { animation: walk .7s steps(4, jump-none) infinite; }
   @keyframes walk { from { background-position-x: 0; } to { background-position-x: 100%; } }
-  @media (prefers-reduced-motion: reduce) { .camera, .stroller, .person { transition: none; } .walking i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .camera, .stroller, .person, .roams { transition: none; } .walking i { animation: none; } }
 </style>

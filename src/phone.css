@@ -1,0 +1,121 @@
+/* Phones and small tablets. Loaded last so it can adjust every screen in one place. */
+@media (max-width: 700px) {
+  /* Most lettering is sized in rem, so this makes all of it easier to read at once. */
+  html { font-size: 18.5px; }
+  html, body { overflow-x: hidden; }
+  button, a, summary, label { touch-action: manipulation; }
+  /* iPhones zoom the whole page when a smaller text box is tapped. */
+  input, select, textarea { font-size: 16px !important; }
+
+  /* The arrows are laid out like the ones on a keyboard, with E beside them. */
+  .corner-map-controls { right: 10px; bottom: 10px; display: grid; grid: 'act . up .' 50px 'act left down right' 50px / 72px 54px 54px 54px; gap: 4px; margin: 0; padding: 6px; transform: none !important; }
+  .corner-map-controls button { grid-area: up; width: 100%; height: 100%; }
+  .corner-map-controls button:nth-child(2) { grid-area: left; }
+  .corner-map-controls button:nth-child(3) { grid-area: act; }
+  .corner-map-controls button:nth-child(4) { grid-area: right; }
+  .corner-map-controls button:nth-child(5) { grid-area: down; }
+  .corner-map-controls button { font-size: 1.1rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+}
+
+@media (max-width: 700px) {
+  /* Every walking map: a short title, the map, then room at the bottom for the arrows. */
+  .rotunda-play-map { min-height: 0; padding: 8px 8px 140px !important; }
+  .rotunda-play-map.illustrated-rotunda header { padding: 0 0 6px; }
+  .rotunda-play-map header p { display: none; }
+  .rotunda-play-map h1 { margin: 4px 0; font-size: 1.5rem; }
+  .rotunda-playfield { width: 100% !important; height: calc(100dvh - 222px) !important; min-height: 340px !important; margin: 10px auto !important; border-width: 6px !important; outline-width: 2px; }
+  .rotunda-play-map:not(:has(.rotunda-station-list)) { display: flex; flex-direction: column; height: 100%; padding-bottom: 134px !important; }
+  .rotunda-play-map:not(:has(.rotunda-station-list)) .rotunda-playfield { flex: 1; height: auto !important; min-height: 0 !important; }
+  .rotunda-play-map:has(.rotunda-station-list) .rotunda-playfield { height: calc(100dvh - 320px) !important; }
+  .rotunda-prompt { max-width: 94%; }
+  .rotunda-station-list button { min-height: 42px; }
+}
+
+@media (max-width: 700px) {
+  /* The music button stays on the maps and out of the way of anything being read. */
+  button.music { z-index: 19 !important; }
+  .note-grid button > span { position: static !important; display: block; margin-bottom: 4px; text-align: left; }
+  .notebook-tabs button { min-height: 42px; }
+}
+
+@media (max-width: 700px) {
+  /* House floor: one row of tools, the vote count, the map, then the arrows. */
+  .game-shell { grid-template: 52px minmax(58px, auto) minmax(0, 1fr) 40px / minmax(0, 1fr); padding-bottom: 128px; }
+  .hud { padding: 0 6px; }
+  .hud .brand, .hud .bill-name { display: none; }
+  .hud-actions { width: 100%; gap: 4px; }
+  .hud-actions button, .hud-actions button:first-child { flex: 1 0 auto; width: min-content; height: 42px; padding: 2px 3px; font-size: .5rem; line-height: 1.25; word-spacing: 100vw; text-align: center; }
+  .hud-actions button:first-child::after { content: none; }
+  .hud-actions .build { display: none; }
+  .vote-board { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .vote-board span { font-size: .55rem; }
+  .vote-board em { font-size: .5rem; }
+  .vote-board .inf span { white-space: nowrap; }
+  .statusbar { grid-template-columns: 1fr auto; }
+  .viewport .zone-prompt { position: fixed; bottom: 182px; max-width: 94vw; }
+}
+
+@media (max-width: 700px) {
+  .title-screen p { max-width: calc(100vw - 60px); margin-inline: auto; }
+  .title-screen .site-footer a { padding: 12px 8px; }
+}
+
+@media (max-width: 700px) {
+  /* Short messages sit above the arrows and never cover a dialog. */
+  .sr-only { z-index: 19; left: 8px; right: 8px; bottom: 236px; width: fit-content; padding: 0; border: 0; background: none; }
+  .sr-only span { display: block; padding: 7px 10px; border: 2px solid #8b5c2f; background: #f0dfb3; animation: message-away 6s forwards; }
+  .sr-only span:empty { display: none; }
+}
+
+@media (max-width: 700px) {
+  /* The Senate map sits between its vote count and the arrows, so it fills the space that is left. */
+  .game-shell .rotunda-play-map { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+  .game-shell .rotunda-play-map:not(:has(.rotunda-station-list)) { padding: 6px 8px !important; }
+  .game-shell .rotunda-play-map header { display: none; }
+  .game-shell .rotunda-playfield { flex: 1; height: auto !important; min-height: 0 !important; margin: 4px 0 !important; }
+  .statusbar button { min-height: 38px; }
+}
+
+@media (max-width: 700px) {
+  .dc-overworld-large { padding: 6px 8px 130px; }
+  .dc-overworld-large header p { display: none; }
+  .dc-overworld-large h1 { margin: 2px 0; font-size: 1.25rem; }
+  .dc-overworld-large header > b { font-size: .55rem; text-align: center; }
+  .dc-large-view { width: 100%; height: calc(100dvh - 264px); min-height: 320px; margin: 8px auto; border-width: 6px; }
+  .dc-map-title { display: none; }
+  .dc-map-bottom-bar { flex-direction: row; align-items: center; width: 100%; padding: 6px 8px; }
+  .dc-map-bottom-bar p { display: none; }
+  .dc-map-bottom-bar div { justify-items: start; }
+  .dc-map-bottom-bar button { width: auto; min-height: 42px; }
+  .dc-large-prompt { bottom: 10px; width: max-content; }
+}
+
+@media (max-width: 700px) {
+  body:has(.modal-backdrop) :is(.sr-only, button.music) { opacity: 0; pointer-events: none; }
+}
+
+@keyframes message-away { 90% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@media (max-width: 700px) {
+  .abbonizio-office { padding: 10px; }
+  .abbonizio-room { width: 100%; }
+}
+
+@media (max-width: 700px) {
+  /* Caucus rooms and cloakrooms. */
+  .house-room-map { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 6px 8px 134px; }
+  .house-room-map header p, .house-room-map header > b, .house-room-map > footer { display: none; }
+  .house-room-map header h1 { margin: 4px 0; font-size: 1.15rem; line-height: 1.1; }
+  .house-room-playfield { flex: 1; width: 100%; height: auto; min-height: 0; margin: 8px 0; border-width: 6px; }
+  .room-camera { transition: transform .12s linear; }
+  .room-prompt { width: max-content; max-width: 94%; }
+}
+
+@media (max-width: 700px) {
+  /* Typed answers go at the top, where the phone's keyboard cannot cover them. */
+  .modal-backdrop:has(input) { place-items: start center; }
+}
+
+/* The maps need height, so a phone held sideways asks to be turned. */
+@media (min-aspect-ratio: 13/9) and (max-height: 480px) and (pointer: coarse) {
+  body::after { content: 'Turn your phone upright to play.'; position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; color: #f6e8bd; background: #142c40; font: 700 1.5rem 'Pixelify Sans', sans-serif; }
+}

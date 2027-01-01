@@ -6,11 +6,11 @@ export type StoryBeat = { speaker: string; text: string };
 
 export const benVenelloDialogue = {
   opening: [
-    { speaker: 'Mr. Ben Venello', text: 'Representative {name}. First day on the floor, first bill in hand. That is a lot of firsts. Good thing you came prepared to learn.' },
-    { speaker: 'Mr. Ben Venello', text: 'Your constituents sent you here to get things done. The Connected Classrooms Act is a chance to prove that listening, preparation, and persistence can turn a good idea into public service.' },
-    { speaker: 'Mr. Ben Venello', text: 'The draft starts with three goals: reliable school internet, modern and accessible learning tools, and support for teachers who use them. Strong goals are a beginning, not a finished law.' },
-    { speaker: 'Mr. Ben Venello', text: 'Talk with colleagues. Listen for what they need to know. Then answer their civics questions carefully. Support is earned; it is never handed out at the door.' },
-    { speaker: 'Mr. Ben Venello', text: 'Representative Wren Castellano is nearby. She remembers being new, and she will give you a fair hearing. Start there if you want a steady first conversation.' }
+    { speaker: 'Mr. Ben Venello', text: 'Representative {name}. First day on the job, and no bill of your own yet. That is about to change. Good thing you came ready to learn.' },
+    { speaker: 'Mr. Ben Venello', text: 'The people back home sent you here to get things done. So your first job is a big one: you have to decide what you want to make into law.' },
+    { speaker: 'Mr. Ben Venello', text: 'Good bills start with real people and real problems. Somebody back home sent a newspaper clipping, and it is waiting on the Bill Scroll. Read it before you do anything else. Then decide.' },
+    { speaker: 'Mr. Ben Venello', text: 'Once you have a bill, talk with colleagues. Listen for what they need to know. Then answer their civics questions carefully. Support is earned; it is never handed out at the door.' },
+    { speaker: 'Mr. Ben Venello', text: 'After you choose your bill, step onto the House floor and look for the gold circle right in front of you. That is Representative Wren Castellano. She remembers being new, and she will give you a fair hearing. Walk up to her and press E. If you wander off, follow the gold arrow back to her.' }
   ] satisfies StoryBeat[],
   returns: {
     beforeFirstVote: 'One clear conversation can open a door. It cannot open every door, so keep moving.',
@@ -76,7 +76,7 @@ export const senateHoldDialogue = {
   },
   'priya-okafor-lin': {
     greeting: 'Senator Abbonizio checks three clocks. “My briefcase is missing, and so are the notes I need for this meeting. Find it, or use a Scheduling Favor from the Rotunda. Either way, respect the time it takes to prepare.”',
-    clue: '“It was last seen near the leadership corridor and the offices. Please do not turn this into a scavenger hunt for its own sake.”',
+    clue: '“It was last seen in my office. I am having the door unlocked for you, down the Leadership Corridor. Please do not turn this into a scavenger hunt for its own sake.”',
     resolved: '“Notes recovered. Schedule protected. Thank you. Now I can give the bill my full attention.”'
   }
 } as const;
@@ -173,7 +173,7 @@ export const committeeDialogue = {
 } as const;
 
 export const ovalOfficeDialogue = {
-  hallway: 'White House staffer: “The Oval Office door is ahead. You may review your Notebook, Living Bill Scroll, and eligible items here. Once you enter, the live questions begin.”',
+  hallway: 'White House staffer: “The Oval Office door is ahead. You may review your Notebook, Living Bill Scroll, and eligible items here. You can look around inside. The live questions begin when you tell the President you are ready.”',
   briefingSupportive: 'Presidential briefer: “The President has read the bill twice and put a star beside the committee details. He seems open to the meeting, but he will still expect you to know your civics.”',
   briefingSkeptical: 'Presidential briefer: “The President has been tapping his colorful tie against the briefing folder. That means he has questions. It also means he is listening.”',
   prep: 'Preparation aide: “The final format is clear: a supportive meeting uses multiple-choice questions, while a skeptical meeting uses timed written answers. The meeting\'s tone is not a judgment of you.”',
@@ -189,4 +189,38 @@ export const ovalOfficeDialogue = {
   signing: 'Sutton DiSantis: “I knew you could do it! Dad only uses the big pen when he is really impressed.”',
   ending: 'Mr. Ben Venello: “Representative {name}, the Connected Classrooms Act is now law in this game\'s fictional Washington. Remember how it got here: facts, listening, revision, and people willing to keep working.”',
   continueExploring: 'Mr. Ben Venello: “The bill is law, but learning does not have to stop. Explore Washington, complete your Notebook, or return when you are ready to lock in your final score.”'
+} as const;
+
+/** Talk in the walkable Oval Office. Neither of them hints at the President's mood or at any answer. */
+export const ovalRoomTalk = {
+  president: {
+    speaker: 'President DiSantis',
+    opening: {
+      before: '“Representative! Come in, come in. I read your bill, circled three parts, and somehow found coffee on page seven. Look around as long as you like. When you are ready, I have some questions.”',
+      vetoed: '“I vetoed the bill, but that is not the end of it. Congress can override me with two-thirds of each chamber: 290 votes in the House and 67 in the Senate. Or sit down with me and make your case again.”',
+      law: '“There is the person who did it! The Connected Classrooms Act is law, and my signing pen has never been happier. Make yourself at home.”',
+      'override-law': '“Congress reached two-thirds in both chambers, so your bill is law without my signature. That is the Constitution doing its job. Well earned, Representative.”'
+    },
+    topics: [
+      { label: 'WHAT DO YOU DO HERE?', text: '“I read, I listen, and I decide. When Congress sends me a bill, I can sign it or veto it. I also lead the military and meet with leaders from other countries. And I lose my glasses about twice a day.”' },
+      { label: 'TELL ME ABOUT THE DESK', text: '“Most Presidents since 1880 have used a desk made from the wood of a British ship, the Resolute. Queen Victoria sent it as a gift. This is our game’s version. Sutton has checked it for secret drawers.”' },
+      { label: 'WHAT IS THAT BIG BOOK?', text: '“The Campaign Ledger. It shows your score and everything you have done to get here. Go take a look.”' },
+      { label: 'WHY IS THIS ROOM OVAL?', text: '“George Washington liked rooms with a curved end, so guests could stand in a circle around him. The White House kept the idea. It also means nobody can put me in the corner.”' }
+    ]
+  },
+  sutton: {
+    speaker: 'Sutton DiSantis',
+    opening: {
+      before: '“Hi! Dad says the Oval Office is serious, but he wears rainbow socks to serious meetings. So it cannot be that serious.”',
+      vetoed: '“He said you can still try again. Dad likes people who do not quit just because something is hard.”',
+      law: '“I knew you could do it! Dad only uses the big pen when he is really impressed.”',
+      'override-law': '“You got all those votes? Dad says that almost never happens. He is not even mad. He is kind of proud.”'
+    },
+    topics: [
+      { label: 'IS HE NICE?', text: '“He is the nicest. But he asks lots of questions when he is excited, so get ready.”' },
+      { label: 'WHAT ARE YOU DRAWING?', text: '“The Capitol, but with a slide. I asked Dad to make it a law. He said I need to find a Representative first.”' },
+      { label: 'DO YOU LIVE HERE?', text: '“Upstairs! The President’s family lives in the White House. There is a movie theater and a bowling alley. My room is still messy, though.”' },
+      { label: 'ANY ADVICE?', text: '“Take a deep breath. I do that before spelling tests.”' }
+    ]
+  }
 } as const;

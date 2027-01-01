@@ -115,7 +115,12 @@ export const subwayPlan = createPlan({ width: 2300, height: 900, walls: 'tile', 
   stand('bin-1', subway('bin'), 16, 16, 10, 34, 48), stand('bin-2', subway('bin'), 34, 34, 10, 34, 48)
 ] });
 export const subwayStart: Cell = { col: 5, row: 9 };
-export const scoutCells: Record<'augustus-kane' | 'lucia-marchetti', Cell> = { 'augustus-kane': { col: 3, row: 12 }, 'lucia-marchetti': { col: 12, row: 10 } };
+// The two Senate staff contacts. The staffer wanders the Cloakroom and the intern wanders Press Row, clear of the rogue senators.
+const [staffer, intern] = subwayPlan.strolls([
+  { sprite: 'cloakroom-staffer', stops: [[3, 12], [3, 6], [8, 7], [7, 14]] },
+  { sprite: 'press-row-intern', stops: [[12, 10], [18, 11], [19, 12], [13, 12]] }
+]);
+export const scoutStaff: Record<'augustus-kane' | 'lucia-marchetti', { sprite: string; route: Cell[] }> = { 'augustus-kane': staffer, 'lucia-marchetti': intern };
 export const rogueCells: Cell[] = [[14, 8], [20, 9], [26, 8], [32, 9], [38, 8], [17, 13], [23, 12], [29, 13], [35, 12], [43, 12]].map(([col, row]) => ({ col, row }));
 export const subwayWalkers = subwayPlan.strolls([
   { sprite: 'tourist-female', stops: [[11, 12], [22, 13], [12, 13]] },

@@ -98,49 +98,49 @@ Shared prompt prefix:
 Create a 4 by 4 top-down RPG walking sprite sheet for [CHARACTER]. Match the existing Capitol Hill Crawler / Modern Interiors pixel-art style. Direction rows must be: down, left, right, up. Keep the character centered in every frame with a transparent background. The character should be clearly readable at 48 x 48 pixels, wearing professional congressional clothing. No text, no nameplate, no backdrop.
 ```
 
-- [ ] `priya-anand-walk.png`
+- [x] `priya-anand-walk.png`
   - Add: `South Asian woman, practical teal blazer, clipboard or folder detail, thoughtful policy professional.`
-- [ ] `selena-marsh-walk.png`
+- [x] `selena-marsh-walk.png`
   - Add: `Woman coalition builder, warm rust blazer, approachable but professional, carries a small notebook.`
-- [ ] `robin-yates-walk.png`
+- [x] `robin-yates-walk.png`
   - Add: `Woman rural district representative, practical earth-tone jacket, sturdy shoes, calm skeptical expression.`
-- [ ] `hank-delgado-walk.png`
+- [x] `hank-delgado-walk.png`
   - Add: `Man small-business representative, rolled document folder, brown jacket, practical professional appearance.`
-- [ ] `gus-whitfield-walk.png`
+- [x] `gus-whitfield-walk.png`
   - Add: `Man facilities expert, green tie, work-ready professional suit, small repair-plan folder.`
-- [ ] `naomi-cho-walk.png`
+- [x] `naomi-cho-walk.png`
   - Add: `East Asian woman communications representative, purple blazer, professional, carries a note card.`
-- [ ] `cyrus-boone-walk.png`
+- [x] `cyrus-boone-walk.png`
   - Add: `Man committee rules representative, dark brown suit, folder of procedures, formal posture.`
-- [ ] `alma-judd-walk.png`
+- [x] `alma-judd-walk.png`
   - Add: `Woman former debate coach, blue blazer, concise professional style, pencil or note card.`
-- [ ] `dez-okonkwo-walk.png`
+- [x] `dez-okonkwo-walk.png`
   - Add: `Black man youth arts organizer turned representative, bright but professional accent color, welcoming posture.`
-- [ ] `fritz-callahan-walk.png`
+- [x] `fritz-callahan-walk.png`
   - Add: `Man former paramedic turned representative, practical navy suit, coffee cup or small briefing folder.`
-- [ ] `otis-reinholt-walk.png`
+- [x] `otis-reinholt-walk.png`
   - Add: `Man budget-focused representative, slate suit, calculator or ledger detail.`
-- [ ] `marv-tillson-walk.png`
+- [x] `marv-tillson-walk.png`
   - Add: `Man former science teacher, neutral suit, mechanical pencil or paper detail.`
-- [ ] `ines-falkenrath-walk.png`
+- [x] `ines-falkenrath-walk.png`
   - Add: `Woman first-term idealist, plum blazer, hopeful professional style.`
-- [ ] `ada-boykin-walk.png`
+- [x] `ada-boykin-walk.png`
   - Add: `Woman determined committee challenger, red blazer, folder held firmly.`
-- [ ] `silas-kroft-walk.png`
+- [x] `silas-kroft-walk.png`
   - Add: `Man engineer representative, gray suit, precise formal posture.`
-- [ ] `clem-osgood-walk.png`
+- [x] `clem-osgood-walk.png`
   - Add: `Man public records representative, blue-gray suit, document folder.`
-- [ ] `walt-iverson-walk.png`
+- [x] `walt-iverson-walk.png`
   - Add: `Older man Senate institutionalist, navy suit, traditional formal style.`
-- [ ] `bee-nakamura-walk.png`
+- [x] `bee-nakamura-walk.png`
   - Add: `Young East Asian woman Senate leader, bright professional blazer, clipboard.`
-- [ ] `roland-fitch-walk.png`
+- [x] `roland-fitch-walk.png`
   - Add: `Older man Senate veteran, reserved charcoal suit, direct posture.`
-- [ ] `corinne-vasquez-walk.png`
+- [x] `corinne-vasquez-walk.png`
   - Add: `Latina Senate negotiator, burgundy blazer, helpful but sharp professional style.`
-- [ ] `del-ashworth-walk.png`
+- [x] `del-ashworth-walk.png`
   - Add: `Man former civics teacher and Senator, tweed-like brown suit, textbook or notes detail.`
-- [ ] `luciana-abbonizio-walk.png`
+- [ ] `luciana-abbonizio-walk.png` (optional: she uses a shared figure that suits her)
   - Add: `Woman Senate scheduler and leader, lavender suit, color-coded planner detail.`
 
 ## Portraits Still Needed
@@ -152,28 +152,28 @@ Shared prompt prefix:
 Create four transparent pixel-art dialogue portraits of [CHARACTER] in the Capitol Hill Crawler / Modern Interiors style. Use a professional congressional appearance, head-and-shoulders framing, consistent lighting, dark pixel outlines, and no background. Export four separate expressions: neutral, thoughtful, pleased, concerned. No name, text, border, or UI.
 ```
 
-- [ ] Priya Anand
-- [ ] Selena Marsh
-- [ ] Robin Yates
-- [ ] Hank Delgado
-- [ ] Gus Whitfield
-- [ ] Naomi Cho
-- [ ] Cyrus Boone
-- [ ] Alma Judd
-- [ ] Dez Okonkwo
-- [ ] Fritz Callahan
-- [ ] Otis Reinholt
-- [ ] Marv Tillson
-- [ ] Ines Falkenrath
-- [ ] Ada Boykin
-- [ ] Silas Kroft
-- [ ] Clem Osgood
-- [ ] Walt Iverson
-- [ ] Bee Nakamura
-- [ ] Roland Fitch
-- [ ] Corinne Vasquez
-- [ ] Del Ashworth
-- [ ] Luciana Abbonizio
+- [x] Priya Anand
+- [x] Selena Marsh
+- [x] Robin Yates
+- [x] Hank Delgado
+- [x] Gus Whitfield
+- [x] Naomi Cho
+- [x] Cyrus Boone
+- [x] Alma Judd
+- [x] Dez Okonkwo
+- [x] Fritz Callahan
+- [x] Otis Reinholt
+- [x] Marv Tillson
+- [x] Ines Falkenrath
+- [x] Ada Boykin
+- [x] Silas Kroft
+- [x] Clem Osgood
+- [x] Walt Iverson
+- [x] Bee Nakamura
+- [x] Roland Fitch
+- [x] Corinne Vasquez
+- [x] Del Ashworth
+- [x] Luciana Abbonizio
 
 ## Recommended Order
 
@@ -218,10 +218,10 @@ spaces feel intentional before adding more rooms.
 | --- | --- | --- | --- |
 | [ ] | Priya Anand | West Caucus target | Walk sheet for House floor and Caucus; portrait for dialogue, advice, and Committee scenes. |
 | [ ] | Diane Okafor | West Caucus member | Existing custom walk sheet and portraits are available; reuse them in House, Caucus, Committee, and dialogue. |
-| [ ] | Selena Marsh | East Caucus target | Walk sheet for House floor and Caucus; portrait for dialogue. |
+| [x] | Selena Marsh | East Caucus target | Walk sheet for House floor and Caucus; portrait for dialogue. |
 | [ ] | Robin Yates | East Caucus member | Walk sheet for House floor and Caucus; portrait for dialogue. |
 | [ ] | Hank Delgado | West Cloakroom target | Walk sheet for House floor and Cloakroom; portrait for dialogue. |
-| [ ] | Gus Whitfield | West Cloakroom target | Walk sheet for House floor and Cloakroom; portrait for dialogue and Committee scenes. |
+| [x] | Gus Whitfield | West Cloakroom target | Walk sheet for House floor and Cloakroom; portrait for dialogue and Committee scenes. |
 | [ ] | Naomi Cho | East Cloakroom target | Walk sheet for House floor and Cloakroom; portrait for dialogue. |
 | [ ] | Cyrus Boone | East Cloakroom target | Walk sheet for House floor and Cloakroom; portrait for dialogue and Committee scenes. |
 

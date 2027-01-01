@@ -1,5 +1,6 @@
 <script lang="ts">
-  let { leaderName, oncomplete }: { leaderName: string; oncomplete: () => void } = $props();
+  import { scoutIntro } from './congress-talks';
+  let { oncomplete }: { oncomplete: () => void } = $props();
 </script>
 
-<div class="modal-backdrop"><dialog class="scout-training" open aria-labelledby="scout-training-title"><p class="eyebrow">A NEW ALLY · HOUSE FLOOR</p><h2 id="scout-training-title">MEET YOUR<br /><span>SCOUT</span></h2><p>“Representative! I was just hired as your assistant. I have been around D.C. long enough to know who listens to what, where staffers gather, and which conversations need a little preparation.”</p><p>“Scouting does not give you answers. It helps you understand a leader before you walk in. I have a useful read on <strong>{leaderName}</strong>: ask about evidence, timelines, and how the plan will work in practice.”</p><p class="scout-training-note">Use that read in your opening conversation. If you build good Rapport, the leader may make the civics question easier. If Rapport is hostile, they will not accept my help.</p><p>“I have made friends with staffers, interns, and message-board regulars around the building. Look for them in side rooms, cloakrooms, and later in the Senate.”</p><button class="primary" onclick={oncomplete}>LET'S GET TO WORK →</button></dialog></div>
+<div class="modal-backdrop"><dialog class="scout-training" open aria-labelledby="scout-training-title"><p class="eyebrow">A NEW ALLY · HOUSE FLOOR</p><h2 id="scout-training-title">MEET YOUR<br /><span>ASSISTANT</span></h2>{#each scoutIntro as line}<p>“{line}”</p>{/each}<button class="primary" onclick={oncomplete}>LET’S GET TO WORK →</button></dialog></div>

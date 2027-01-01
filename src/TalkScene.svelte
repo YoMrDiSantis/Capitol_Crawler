@@ -1,6 +1,6 @@
 <script module lang="ts">
   /** `run` leaves the talk box and does something. `text` keeps talking. */
-  export type Topic = { label: string; text?: string; run?: () => void };
+  export type Topic = { label: string; text?: string; image?: string; run?: () => void };
   export type Talk = { speaker: string; text: string; image?: string; topics?: Topic[]; close?: string };
   export type TalkSpot = { id: string; label: string; left: number; top: number; width: number; height: number; tag?: 'above' | 'below' | 'inside'; talk?: Talk; run?: () => void };
 </script>
@@ -19,14 +19,16 @@
 
   let openId = $state<string | undefined>((() => opening)());
   let reply = $state<string | null>(null);
+  let replyImage = $state<string | undefined>();
   let talk = $derived(spots.find((spot) => spot.id === openId)?.talk);
 
   function use(spot: TalkSpot) {
     reply = null;
+    replyImage = undefined;
     if (spot.run) spot.run(); else openId = spot.id;
   }
   function choose(topic: Topic) {
-    if (topic.run) { openId = undefined; topic.run(); } else reply = topic.text ?? null;
+    if (topic.run) { openId = undefined; topic.run(); } else { reply = topic.text ?? null; replyImage = topic.image; }
   }
 </script>
 
@@ -34,7 +36,7 @@
   <PointScene eyebrow="WHITE HOUSE · WEST WING" {title} {accent} status="CLICK AROUND THE ROOM" back="← HALLWAY" onback={onreturn} {label} {picture} returnLabel="RETURN TO HALLWAY" {onreturn} hotspots={spots.map((spot) => ({ ...spot, run: () => use(spot) }))}>
     {#if talk}
       <div class="modal-backdrop"><dialog class="office-secretary-dialogue" open aria-label={talk.speaker}>
-        <div class="talker">{#if talk.image}<img src={talk.image} alt="" />{/if}<div><p class="eyebrow">{talk.speaker}</p><p class="line" aria-live="polite">{reply ?? talk.text}</p></div></div>
+        <div class="talker">{#if talk.image}<img src={replyImage ?? talk.image} alt="" />{/if}<div><p class="eyebrow">{talk.speaker}</p><p class="line" aria-live="polite">{reply ?? talk.text}</p></div></div>
         {#if talk.topics}<div class="topics">{#each talk.topics as topic (topic.label)}<button onclick={() => choose(topic)}>{topic.label}</button>{/each}</div>{/if}
         <button class="primary" onclick={() => openId = undefined}>{talk.close ?? 'BACK TO THE ROOM'} →</button>
       </dialog></div>

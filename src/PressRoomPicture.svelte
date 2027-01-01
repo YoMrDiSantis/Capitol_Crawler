@@ -31,7 +31,7 @@
   <rect y="150" width="480" height="122" fill="url(#press-carpet)" /><rect y="150" width="480" height="4" fill="#142849" opacity=".5" />
   <path d="M104 164h272v16H104z" fill="#24140d" /><path d="M106 165h268v7H106z" fill="#355b97" /><path d="M106 172h268v6H106z" fill="#6b4128" /><path d="M106 172h268v1H106z" fill="#d6b15a" />
   <!-- Mr. Mendoza at the lectern -->
-  <image href="/assets/portraits/abner-mendoza-neutral.png" x="194" y="58" width="92" height="92" style="image-rendering:pixelated" />
+  <image href="/assets/portraits/small/abner-mendoza-neutral.webp" x="194" y="58" width="92" height="92" style="image-rendering:pixelated" />
   <path d="M206 124h68v50h-68z" fill="#24140d" /><path d="M202 118h76v10h-76z" fill="#24140d" /><path d="M204 120h72v6h-72z" fill="#a56f45" /><path d="M204 120h72v2h-72z" fill="#c98f5e" /><path d="M208 128h64v44h-64z" fill="#6b4128" /><path d="M212 132h56v36h-56z" fill="#7a4a2c" />
   <g shape-rendering="geometricPrecision"><circle cx="240" cy="150" r="15" fill="#d6b15a" /><circle cx="240" cy="150" r="12.5" fill="#1f3f73" /><path d="M233 154v-5h2v-2h10v2h2v5z" fill="#f4f0e0" /><path d="M238 147l2-4 2 4z" fill="#f4f0e0" /></g>
   <path d="M226 106h3v13h-3zM251 106h3v13h-3z" fill="#0d1418" /><path d="M224 101h7v7h-7zM249 101h7v7h-7z" fill="#2a3a42" />

@@ -12,7 +12,7 @@
   const names = { legislative: ['LEGISLATIVE', 'AFFAIRS', 'briefer'], operations: ['WEST WING', 'OPERATIONS', 'aide'], preparation: ['PREPARATION', 'ROOM', 'prep-aide'] };
   const spots = $derived<TalkSpot[]>({
     legislative: [
-      { id: 'briefer', label: 'WEST WING BRIEFER', left: 40, top: 22, width: 21, height: 33, tag: 'inside', talk: { speaker: 'WEST WING BRIEFER', image: '/assets/portraits/west-wing-briefer-neutral.png', text: '“The White House cannot pass a bill for Congress. But we do need to know who has questions and who needs an answer. What can I tell you?”', topics: [
+      { id: 'briefer', label: 'WEST WING BRIEFER', left: 40, top: 22, width: 21, height: 33, tag: 'inside', talk: { speaker: 'WEST WING BRIEFER', image: '/assets/portraits/small/west-wing-briefer-neutral.webp', text: '“The White House cannot pass a bill for Congress. But we do need to know who has questions and who needs an answer. What can I tell you?”', topics: [
         { label: 'WHAT DOES THIS OFFICE DO?', text: '“We are the link between the President and Congress. We listen to members, answer their questions, and tell the President what we hear.”' },
         { label: 'WHAT IS HE THINKING?', text: ovalOfficeDialogue.briefingSkeptical },
         { label: 'WHAT CAN THE PRESIDENT DO?', text: '“Sign the bill, and it becomes law. Veto it, and it goes back to Congress. That is a check on the lawmaking branch.”' },
@@ -25,7 +25,7 @@
       { id: 'files', label: 'FILES', left: 4, top: 38, width: 15, height: 26, talk: { speaker: 'FILING CABINETS', text: 'The drawers are labeled SIGNED, VETOED and WAITING. A folder with your name on it is in the last one.' } }
     ],
     operations: [
-      { id: 'aide', label: 'OPERATIONS AIDE', left: 39, top: 22, width: 22, height: 33, tag: 'inside', talk: { speaker: 'OPERATIONS AIDE', image: '/assets/portraits/west-wing-operations-aide-neutral.png', text: '“The Oval Office is ready when you are. We try to make the important moments run on time. Need anything?”', topics: [
+      { id: 'aide', label: 'OPERATIONS AIDE', left: 39, top: 22, width: 22, height: 33, tag: 'inside', talk: { speaker: 'OPERATIONS AIDE', image: '/assets/portraits/small/west-wing-operations-aide-neutral.webp', text: '“The Oval Office is ready when you are. We try to make the important moments run on time. Need anything?”', topics: [
         { label: 'WHAT DOES THIS OFFICE DO?', text: '“Schedules, badges, rooms, mail, and lunch. If we do our job right, nobody notices.”' },
         { label: 'WHO WORKS HERE?', text: '“Hundreds of people. Some help every President, one after another. Government runs on people whose names never reach the news.”' },
         { label: 'WHAT IS THE CABINET?', text: '“The Vice President and the leaders of the executive departments, like State and Education. They advise the President.”' },
@@ -40,7 +40,7 @@
     preparation: [
       { id: 'prep-aide', label: 'PREPARATION AIDE', left: 27, top: 34, width: 16, height: 29, tag: 'inside', talk: { speaker: 'PREPARATION AIDE', text: ovalOfficeDialogue.prep, topics: [
         { label: 'STUDY MY NOTEBOOK', run: onnotebook }, { label: 'READ MY BILL', run: onbill },
-        { label: 'BUY SUPPLIES', run: onshop }, { label: 'WHAT HAPPENS NEXT?', text: '“The Oval Office door is at the top of the hall. You can come back here as often as you like. Once you go in, the questions begin.”' }
+        { label: 'BUY SUPPLIES', run: onshop }, { label: 'WHAT HAPPENS NEXT?', text: '“The Oval Office door is at the top of the hall. You can come back here as often as you like. You can look around inside, too. The questions begin when you tell the President you are ready.”' }
       ] } },
       { id: 'board', label: 'CHALKBOARD', left: 31, top: 6.500, width: 38, height: 31, tag: 'above', talk: { speaker: 'CHALKBOARD', text: 'If the President likes your bill, you choose from four answers and need 12 right. If he is not sure yet, you type each answer in 30 seconds and need 6 right.' } },
       { id: 'bill', label: 'BILL SCROLL', left: 6, top: 45, width: 16.500, height: 34, run: onbill },

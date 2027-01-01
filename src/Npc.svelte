@@ -2,20 +2,8 @@
   import type { Encounter } from './game';
 
   let { encounter, completed, locked, onHold = false, nearby, paused = false, oninteract }: { encounter: Encounter; completed: boolean; locked: boolean; onHold?: boolean; nearby: boolean; paused?: boolean; oninteract: (encounter: Encounter) => void } = $props();
-  const specificSprites: Record<string, string> = {
-    'wren-castellano': 'wren-castellano-walk.png',
-    'sarah-sterling': 'sarah-sterling-walk.png',
-    'diane-okafor': 'diane-okafor-walk.png',
-    'eleanor-vance': 'eleanor-vance-walk.png',
-    'regina-alvarez': 'regina-alvarez-walk.png',
-    'lucia-marchetti': 'lucia-marchetti-walk.png',
-    'augustus-kane': 'augustus-kane-walk.png',
-    'tom-bracewell': 'tom-bracewell-walk.png',
-    'marcus-vance': 'marcus-vance-walk.png'
-  };
-  const femaleLeaders = ['wren-castellano', 'sarah-sterling', 'diane-okafor', 'eleanor-vance', 'regina-alvarez', 'lucia-marchetti', 'priya-okafor-lin', 'selena-marsh', 'alma-judd', 'naomi-cho', 'robin-yates', 'ines-falkenrath', 'ada-boykin', 'corinne-vasquez', 'bee-nakamura'];
-  let partySprite = $derived(encounter.polarization <= 50 ? '1' : '2');
-  let sprite = $derived(`/assets/sprites/${specificSprites[encounter.id] ?? `${femaleLeaders.includes(encounter.id) ? 'female-congresswoman' : 'male-congressman'}-${partySprite}-walk.png`}`);
+  // Every House member has their own walking sheet, named after their id.
+  let sprite = $derived(`/assets/sprites/small/${encounter.id}-walk.webp`);
 </script>
 
 <button class:nearby class:completed class="npc" style={`left:${encounter.x}px;top:${encounter.y}px;--vote-marker-size:${Math.min(46, 22 + Math.ceil(encounter.votes / 5) * 3)}px`} disabled={completed || locked || paused} onclick={() => oninteract(encounter)} aria-label={`Talk to ${encounter.name}`}>

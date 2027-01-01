@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Speaker from './Speaker.svelte';
   let { hasPriorKnowledge, oncomplete, onclose }: { hasPriorKnowledge: boolean; oncomplete: () => void; onclose: () => void } = $props();
   let answer = $state('');
   let feedback = $state('');
@@ -12,8 +13,11 @@
 </script>
 
 <div class="modal-backdrop"><dialog class="ghost-panel washington" open aria-labelledby="washington-title">
-  <button class="close" aria-label="Leave Washington Monument" onclick={onclose}>×</button><p class="eyebrow">WASHINGTON MONUMENT · NIGHT</p><h2 id="washington-title">GEORGE WASHINGTON</h2>
-  <p>“Twice I was asked to lead this country, and twice I said yes. A third time was offered to me, freely, with no law standing in the way, and I said no. Tell me: how many terms does the law now say a President may serve?”</p>
+  <button class="close" aria-label="Leave Washington Monument" onclick={onclose}>×</button>
+  <Speaker face={feedback ? 'ghost-washington-thoughtful' : 'ghost-washington-neutral'} name="Ghost of George Washington" ghost>
+    <p class="eyebrow">WASHINGTON MONUMENT · NIGHT</p><h2 id="washington-title">GEORGE WASHINGTON</h2>
+    <p>“Twice I was asked to lead this country, and twice I said yes. A third time was offered to me, freely, with no law standing in the way, and I said no. Tell me: how many terms does the law now say a President may serve?”</p>
+  </Speaker>
   <form onsubmit={(event) => { event.preventDefault(); submit(); }}><input bind:value={answer} placeholder="Your answer..." /><button class="primary" type="submit">ANSWER THE RIDDLE →</button></form>
   {#if feedback}<p class="ghost-note">{feedback}</p>{/if}
 </dialog></div>

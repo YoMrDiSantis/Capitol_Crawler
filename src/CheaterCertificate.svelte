@@ -41,7 +41,7 @@
     };
     ben.onload = draw;
     ben.onerror = draw;
-    ben.src = '/assets/portraits/ben-venello-concerned.png';
+    ben.src = '/assets/portraits/small/ben-venello-concerned.webp';
   });
 
   function download() {

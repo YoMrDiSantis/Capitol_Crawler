@@ -16,7 +16,7 @@
   function inappropriate(value: string) { const normalized = value.toLowerCase().replace(/[^a-z]/g, ''); return blockedWords.some((word) => normalized.includes(word)); }
   let valid = $derived(firstName.length >= 2 && lastName.length >= 2 && firstName.length + lastName.length <= 40 && !inappropriate(firstName) && !inappropriate(lastName));
   let warning = $derived((firstName || lastName) && (inappropriate(firstName) || inappropriate(lastName)) ? 'Please choose a school-appropriate name.' : '');
-  let sprite = $derived(`${presentation === 'male' ? `male-congressman-${party === 'D' ? '1' : '2'}` : `female-congresswoman-${party === 'D' ? '1' : '2'}`}-${skinSprite[skinTone] ?? 'medium'}-walk.png`);
+  let sprite = $derived(`${presentation === 'male' ? `male-congressman-${party === 'D' ? '1' : '2'}` : `female-congresswoman-${party === 'D' ? '1' : '2'}`}-${skinSprite[skinTone] ?? 'medium'}-walk.webp`);
 </script>
 
 <div class="modal-backdrop"><dialog class="character-panel" open aria-labelledby="character-title">
@@ -28,6 +28,6 @@
     {#if warning}<p class="name-warning">{warning}</p>{/if}
   </div>
   <section class="appearance"><h3>Party alignment</h3><div class="appearance-options"><button class:active={party === 'D'} onclick={() => party = 'D'}>DEMOCRAT</button><button class:active={party === 'R'} onclick={() => party = 'R'}>REPUBLICAN</button></div><p class="field-note">This changes which leaders are on your side. It does not change the bill or story.</p><h3>Presentation</h3><div class="appearance-options"><button class:active={presentation === 'female'} onclick={() => presentation = 'female'}>FEMALE</button><button class:active={presentation === 'male'} onclick={() => presentation = 'male'}>MALE</button></div><h3>Skin tone</h3><div class="tone-options">{#each skinTones as tone}<button class:active={skinTone === tone} style:background={tone} aria-label="Choose skin tone" onclick={() => skinTone = tone}></button>{/each}</div></section>
-    <div class="character-preview"><div class:female-preview={presentation === 'female'} class="character-walk-preview" style={`--sprite-image:url('/assets/sprites/${sprite}')`} aria-label="Selected representative sprite"></div><strong>REP. {firstName || 'FIRST'} {lastName || 'LAST'}</strong></div>
+    <div class="character-preview"><div class:female-preview={presentation === 'female'} class="character-walk-preview" style={`--sprite-image:url('/assets/sprites/small/${sprite}')`} aria-label="Selected representative sprite"></div><strong>REP. {firstName || 'FIRST'} {lastName || 'LAST'}</strong></div>
   <button class="primary" disabled={!valid} onclick={() => oncomplete({ firstName, lastName, presentation, skinTone, party })}>BEGIN YOUR TERM →</button>
 </dialog></div>
